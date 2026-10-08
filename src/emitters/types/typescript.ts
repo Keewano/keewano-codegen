@@ -5,15 +5,17 @@ import type { ParsedEvent } from '../../events/types/event';
 type TypeScriptTarget = Extract<EmitTarget, 'react-native' | 'expo' | 'node' | 'web'>;
 
 /** How the generated wrappers reach the SDK. */
-type WrapperStyle = 'top-level' | 'reporter';
+type WrapperStyle = 'top-level' | 'per-user';
 
 /**
  * Per-target emit spec.
  *
  * moduleName - public package the generated file imports from.
- * style - `top-level` imports `{ Keewano }` and forwards to
- *   `Keewano.reportCustomEvent`; `reporter` imports the `UserReporter`
- *   type and threads a `reporter` parameter through each wrapper.
+ * style - `top-level` forwards the payload alone to
+ *   `Keewano.reportCustomEvent`; `per-user` emits two wrappers per event:
+ *   `report<Name>(userId, ...)` forwards the user id with the event
+ *   to `Keewano.reportCustomEvent`, and `batchReport<Name>(reporter, ...)`
+ *   forwards to the `UserReporter` a `reportUserBatch` callback is handed.
  */
 interface TargetSpec {
   moduleName: string;

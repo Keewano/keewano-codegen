@@ -7,7 +7,16 @@
  * against it, as `docs/custom-events.md` in the Python SDK specifies.
  *
  * Python has no overloading, so the bridge names one entry point per
- * payload type and each wrapper calls its own. The map travels as
+ * payload type and each wrapper calls its own.
+ *
+ * One file serves both halves of the Python SDK, which ship in a single
+ * package and are initialized from the same `CUSTOM_EVENT_SET`: every event
+ * gets a client wrapper, `report_<name>(...)`, over `KeewanoCodegen`, and a
+ * server wrapper, `server_report_<name>(user_id, ...)`, over
+ * `KeewanoServerCodegen` - the same payload routing with the end user's id
+ * first. The prefix keeps the two apart without a namespace, and since every
+ * server name is a client name with it prepended, two events collide on the
+ * server side exactly when they collide on the client side. The map travels as
  * base64 through `from_gzip_base64`, never as a `bytes([...])` literal:
  * a literal of any real size bloats the file and is slow to parse.
  * Deterministic by construction, like every emitter here.
@@ -26,6 +35,10 @@ const PYTHON = {
   MODULE: 'keewano_sdk',
   SET_TYPE: 'CustomEventSet',
   BRIDGE: 'KeewanoCodegen',
+  SERVER_BRIDGE: 'KeewanoServerCodegen',
+  SERVER_PREFIX: 'server_',
+  /** The SDK's alias for what a server call accepts as a user id (int, GUID str or uuid.UUID). */
+  USER_ID_TYPE: 'UserId',
   COMMENT: '#',
   FORMATTER_HINT: 'black, ruff, flake8',
 } as const;
@@ -88,8 +101,11 @@ class PythonEmitter implements Emitter {
  * unused import it was told to commit and never edit would flag there.
  */
 function renderImport(events: readonly ParsedEvent[]): string {
-  const names = events.length === 0 ? PYTHON.SET_TYPE : `${PYTHON.SET_TYPE}, ${PYTHON.BRIDGE}`;
-  return `from ${PYTHON.MODULE} import ${names}`;
+  const names =
+    events.length === 0
+      ? [PYTHON.SET_TYPE]
+      : [PYTHON.SET_TYPE, PYTHON.BRIDGE, PYTHON.SERVER_BRIDGE, PYTHON.USER_ID_TYPE];
+  return `from ${PYTHON.MODULE} import ${names.join(', ')}`;
 }
 
 /**
@@ -109,13 +125,17 @@ function renderSetExport(built: BuiltEvents['built']): string {
 }
 
 /**
- * One module-level `report_<name>` per event. Standalone functions, not
- * attributes patched onto the SDK: the contract rules out monkeypatching
- * an installed package, and a plain function is typed and greppable.
+ * One module-level `report_<name>` per event, then one module-level
+ * `server_report_<name>` per event. Standalone functions, not attributes
+ * patched onto the SDK: the contract rules out monkeypatching an installed
+ * package, and a plain function is typed and greppable.
  */
 function renderWrappers(events: readonly ParsedEvent[]): string {
   if (events.length === 0) return noEventsCommentFor(PYTHON.COMMENT);
-  return events.map((event) => renderWrapper(event)).join('\n\n\n');
+  return [
+    ...events.map((event) => renderWrapper(event)),
+    ...events.map((event) => renderServerWrapper(event)),
+  ].join('\n\n\n');
 }
 
 function renderWrapper(event: ParsedEvent): string {
@@ -123,6 +143,17 @@ function renderWrapper(event: ParsedEvent): string {
   return [
     `def report_${snakeCase(event.name)}(${parameters}) -> None:`,
     `${PYTHON.INDENT}${PYTHON.BRIDGE}.${method}(${String(event.id)}${argument})`,
+  ].join('\n');
+}
+
+/** The server twin of `renderWrapper`: same bridge method name, the user id prepended. */
+function renderServerWrapper(event: ParsedEvent): string {
+  const { parameters, argument, method } = PAYLOAD_BY_TYPE[event.type];
+  const userParameter = `user_id: ${PYTHON.USER_ID_TYPE}`;
+  const allParameters = parameters === '' ? userParameter : `${userParameter}, ${parameters}`;
+  return [
+    `def ${PYTHON.SERVER_PREFIX}report_${snakeCase(event.name)}(${allParameters}) -> None:`,
+    `${PYTHON.INDENT}${PYTHON.SERVER_BRIDGE}.${method}(user_id, ${String(event.id)}${argument})`,
   ].join('\n');
 }
 

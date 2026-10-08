@@ -181,9 +181,8 @@ the generator, not each individual executable.
    Where the helper lives differs by target. Swift and Kotlin put it on the SDK
    type, so it reads like a built-in `report*` method. The TypeScript targets
    emit free functions you import from the generated module, and the `node`
-   target takes the per-batch reporter as the first argument -
-   `reportPlayerRank(reporter, 42)` - because the relay emits inside
-   `reportUserBatch`.
+   target names the end user in every call - `reportPlayerRank(userId, 42)` -
+   with a `batchReportPlayerRank(reporter, 42)` twin for `reportUserBatch`.
 
 ## Targets
 
@@ -196,11 +195,11 @@ names only the directory it goes in. `--input` defaults to
 | ------------------------ | ------------------------------------- | -------------------------------- | ------------------------------- |
 | `react-native` (default) | `keewano-events.generated.ts`         | `@keewano/react-native-sdk`      |                                 |
 | `expo`                   | `keewano-events.generated.ts`         | `@keewano/react-native-expo-sdk` |                                 |
-| `node`                   | `keewano-events.generated.ts`         | `@keewano/node-sdk`              | helpers take the reporter first |
+| `node`                   | `keewano-events.generated.ts`         | `@keewano/node-sdk`              | per-call and `batchReport` twin |
 | `web`                    | `keewano-events.generated.ts`         | `@keewano/web-sdk`               |                                 |
 | `swift`                  | `KeewanoCustomEvents.Generated.swift` | `KeewanoSDK`                     |                                 |
 | `kotlin`                 | `KeewanoCustomEvents.Generated.kt`    | `com.keewano.sdk`                | `--asset` is required           |
-| `python`                 | `keewano_custom_events.py`            | `keewano_sdk`                    |                                 |
+| `python`                 | `keewano_custom_events.py`            | `keewano_sdk`                    | client and `server_` helpers    |
 
 Every example below generates the three events from the [quick
 start](#quick-start) - `PlayerRank` (uint), `EnemyKilled` (string) and
@@ -249,15 +248,24 @@ Again the same shape, against `@keewano/web-sdk`.
 npx keewano-codegen --target node --code src/analytics
 ```
 
-The one TypeScript target whose helpers differ: the relay reports inside
-`reportUserBatch`, so each helper takes that batch's reporter as its first
-argument.
+The one TypeScript target whose helpers differ: the Node SDK reports on behalf
+of many end users, so every helper names the user it is about, and each event
+gets a second helper for `reportUserBatch`, which hands its callback a reporter
+bound to one user. The batch helper is the per-call name with a `batchReport`
+prefix, so an event name accepted for one is accepted for the other.
 
 ```ts
-import { customEventSet, reportEnemyKilled } from './analytics/keewano-events.generated';
+import {
+  batchReportEnemyKilled,
+  customEventSet,
+  reportEnemyKilled,
+} from './analytics/keewano-events.generated';
 
-// inside the reportUserBatch callback, which hands you the reporter
-reportEnemyKilled(reporter, 'orc');
+// per call: the user id travels with the event
+reportEnemyKilled(userId, 'orc');
+
+// inside a reportUserBatch callback, which hands you that user's reporter
+Keewano.reportUserBatch({ userId, build: (user) => batchReportEnemyKilled(user, 'orc') });
 ```
 
 ### `swift`
@@ -302,14 +310,23 @@ KeewanoSDK.reportEnemyKilled("orc")
 keewano-codegen --target python --code myapp
 ```
 
-Writes `myapp/keewano_custom_events.py`, exporting snake_case helpers and
-`CUSTOM_EVENT_SET`:
+Writes `myapp/keewano_custom_events.py`, exporting `CUSTOM_EVENT_SET` and two
+snake_case helpers per event - one for each half of the Python SDK:
 
 ```python
-from myapp.keewano_custom_events import CUSTOM_EVENT_SET, report_enemy_killed
+from myapp.keewano_custom_events import report_enemy_killed, server_report_enemy_killed
 
+# Client SDK (keewano_sdk.initialize): the event belongs to this install's user.
 report_enemy_killed("orc")
+
+# Server SDK (keewano_sdk.server_sdk.initialize): the end user's id comes first.
+server_report_enemy_killed(user_id, "orc")
 ```
+
+Pass `CUSTOM_EVENT_SET` as `custom_event_set` to whichever SDK you initialize -
+`KeewanoConfig` or `KeewanoServerConfig`. The server helpers are named after the
+client ones with a `server_` prefix, so an event name that is accepted for one is
+accepted for both.
 
 ## Commands
 

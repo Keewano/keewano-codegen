@@ -14,7 +14,7 @@
 #   2508  Event08  (String)
 #   2509  Event09  (UnsignedInt)
 
-from keewano_sdk import CustomEventSet, KeewanoCodegen
+from keewano_sdk import CustomEventSet, KeewanoCodegen, KeewanoServerCodegen, UserId
 
 CUSTOM_EVENT_SET = CustomEventSet.from_gzip_base64(
     version=2754016512,
@@ -61,3 +61,43 @@ def report_event08(value: str) -> None:
 
 def report_event09(value: int) -> None:
     KeewanoCodegen.report_custom_event_uint(2509, value)
+
+
+def server_report_event00(user_id: UserId) -> None:
+    KeewanoServerCodegen.report_custom_event(user_id, 2500)
+
+
+def server_report_event01(user_id: UserId, value: str) -> None:
+    KeewanoServerCodegen.report_custom_event_str(user_id, 2501, value)
+
+
+def server_report_event02(user_id: UserId, value: int) -> None:
+    KeewanoServerCodegen.report_custom_event_uint(user_id, 2502, value)
+
+
+def server_report_event03(user_id: UserId, value: bool) -> None:
+    KeewanoServerCodegen.report_custom_event_bool(user_id, 2503, value)
+
+
+def server_report_event04(user_id: UserId, value: int) -> None:
+    KeewanoServerCodegen.report_custom_event_uint(user_id, 2504, value)
+
+
+def server_report_event05(user_id: UserId, x: int, y: int) -> None:
+    KeewanoServerCodegen.report_custom_event_ushort_pair(user_id, 2505, x, y)
+
+
+def server_report_event06(user_id: UserId, value: int) -> None:
+    KeewanoServerCodegen.report_custom_event_uint(user_id, 2506, value)
+
+
+def server_report_event07(user_id: UserId) -> None:
+    KeewanoServerCodegen.report_custom_event(user_id, 2507)
+
+
+def server_report_event08(user_id: UserId, value: str) -> None:
+    KeewanoServerCodegen.report_custom_event_str(user_id, 2508, value)
+
+
+def server_report_event09(user_id: UserId, value: int) -> None:
+    KeewanoServerCodegen.report_custom_event_uint(user_id, 2509, value)

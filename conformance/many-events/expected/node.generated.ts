@@ -16,45 +16,87 @@
  *   2509  Event09  (UnsignedInt)
  */
 
-import type { CustomEventSet, UserReporter } from '@keewano/node-sdk';
+import type { CustomEventSet, UserId, UserReporter } from '@keewano/node-sdk';
 
-export function reportEvent00(reporter: UserReporter): void {
+import { Keewano } from '@keewano/node-sdk';
+
+export function reportEvent00(userId: UserId): void {
+  Keewano.reportCustomEvent({ userId, name: 'Event00' });
+}
+
+export function reportEvent01(userId: UserId, value: string): void {
+  Keewano.reportCustomEvent({ userId, name: 'Event01', value });
+}
+
+export function reportEvent02(userId: UserId, value: number): void {
+  Keewano.reportCustomEvent({ userId, name: 'Event02', value });
+}
+
+export function reportEvent03(userId: UserId, value: boolean): void {
+  Keewano.reportCustomEvent({ userId, name: 'Event03', value });
+}
+
+export function reportEvent04(userId: UserId, value: Date): void {
+  Keewano.reportCustomEvent({ userId, name: 'Event04', value });
+}
+
+export function reportEvent05(userId: UserId, value: { x: number; y: number }): void {
+  Keewano.reportCustomEvent({ userId, name: 'Event05', value });
+}
+
+export function reportEvent06(userId: UserId, value: number): void {
+  Keewano.reportCustomEvent({ userId, name: 'Event06', value });
+}
+
+export function reportEvent07(userId: UserId): void {
+  Keewano.reportCustomEvent({ userId, name: 'Event07' });
+}
+
+export function reportEvent08(userId: UserId, value: string): void {
+  Keewano.reportCustomEvent({ userId, name: 'Event08', value });
+}
+
+export function reportEvent09(userId: UserId, value: number): void {
+  Keewano.reportCustomEvent({ userId, name: 'Event09', value });
+}
+
+export function batchReportEvent00(reporter: UserReporter): void {
   reporter.reportCustomEvent({ name: 'Event00' });
 }
 
-export function reportEvent01(reporter: UserReporter, value: string): void {
+export function batchReportEvent01(reporter: UserReporter, value: string): void {
   reporter.reportCustomEvent({ name: 'Event01', value });
 }
 
-export function reportEvent02(reporter: UserReporter, value: number): void {
+export function batchReportEvent02(reporter: UserReporter, value: number): void {
   reporter.reportCustomEvent({ name: 'Event02', value });
 }
 
-export function reportEvent03(reporter: UserReporter, value: boolean): void {
+export function batchReportEvent03(reporter: UserReporter, value: boolean): void {
   reporter.reportCustomEvent({ name: 'Event03', value });
 }
 
-export function reportEvent04(reporter: UserReporter, value: Date): void {
+export function batchReportEvent04(reporter: UserReporter, value: Date): void {
   reporter.reportCustomEvent({ name: 'Event04', value });
 }
 
-export function reportEvent05(reporter: UserReporter, value: { x: number; y: number }): void {
+export function batchReportEvent05(reporter: UserReporter, value: { x: number; y: number }): void {
   reporter.reportCustomEvent({ name: 'Event05', value });
 }
 
-export function reportEvent06(reporter: UserReporter, value: number): void {
+export function batchReportEvent06(reporter: UserReporter, value: number): void {
   reporter.reportCustomEvent({ name: 'Event06', value });
 }
 
-export function reportEvent07(reporter: UserReporter): void {
+export function batchReportEvent07(reporter: UserReporter): void {
   reporter.reportCustomEvent({ name: 'Event07' });
 }
 
-export function reportEvent08(reporter: UserReporter, value: string): void {
+export function batchReportEvent08(reporter: UserReporter, value: string): void {
   reporter.reportCustomEvent({ name: 'Event08', value });
 }
 
-export function reportEvent09(reporter: UserReporter, value: number): void {
+export function batchReportEvent09(reporter: UserReporter, value: number): void {
   reporter.reportCustomEvent({ name: 'Event09', value });
 }
 

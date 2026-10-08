@@ -3,8 +3,11 @@
  * template serves four targets because they differ only in the module
  * the generated file imports and in the wrapper shape: `react-native`,
  * `expo` and `web` forward to the top-level `Keewano.reportCustomEvent`;
- * `node` threads a per-batch `UserReporter` through each wrapper
- * because the relay emits inside `reportUserBatch`.
+ * `node` reports on behalf of many end users, so every event gets a
+ * per-call wrapper that takes the user id first, then the payload, and a
+ * batch twin that takes the `UserReporter` a `reportUserBatch` callback
+ * is handed. The twin is the per-call name with a prefix, so two events
+ * collide on one side exactly when they collide on the other.
  *
  * The generated file has three parts: the header comment rendered by
  * `headerComment.ts`, a typed wrapper per event that the host calls
@@ -26,8 +29,11 @@ import { renderSetExport } from './setExport';
 
 const WRAPPER_STYLE = {
   TOP_LEVEL: 'top-level',
-  REPORTER: 'reporter',
+  PER_USER: 'per-user',
 } as const satisfies Record<string, WrapperStyle>;
+
+/** What the batch twin of a per-user wrapper is called: this, then the event name. */
+const BATCH_WRAPPER_PREFIX = 'batchReport';
 
 /**
  * Per-target module + wrapper style. The `Record<...>` key union
@@ -36,7 +42,7 @@ const WRAPPER_STYLE = {
 const TARGET_SPEC_BY_TARGET: Readonly<Record<TypeScriptTarget, TargetSpec>> = {
   'react-native': { moduleName: '@keewano/react-native-sdk', style: WRAPPER_STYLE.TOP_LEVEL },
   expo: { moduleName: '@keewano/react-native-expo-sdk', style: WRAPPER_STYLE.TOP_LEVEL },
-  node: { moduleName: '@keewano/node-sdk', style: WRAPPER_STYLE.REPORTER },
+  node: { moduleName: '@keewano/node-sdk', style: WRAPPER_STYLE.PER_USER },
   web: { moduleName: '@keewano/web-sdk', style: WRAPPER_STYLE.TOP_LEVEL },
 };
 
@@ -87,34 +93,66 @@ class TypeScriptEmitter implements Emitter {
    * was told to commit and never edit would fail its build.
    */
   private renderImports(events: readonly ParsedEvent[]): string {
-    const setType = `import type { CustomEventSet } from '${this.spec.moduleName}';`;
-    if (events.length === 0) return setType;
-    if (this.spec.style === WRAPPER_STYLE.REPORTER) {
-      return `import type { CustomEventSet, UserReporter } from '${this.spec.moduleName}';`;
+    if (events.length === 0) {
+      return `import type { CustomEventSet } from '${this.spec.moduleName}';`;
     }
-    return [setType, '', `import { Keewano } from '${this.spec.moduleName}';`].join('\n');
+    const types =
+      this.spec.style === WRAPPER_STYLE.PER_USER
+        ? 'CustomEventSet, UserId, UserReporter'
+        : 'CustomEventSet';
+    return [
+      `import type { ${types} } from '${this.spec.moduleName}';`,
+      '',
+      `import { Keewano } from '${this.spec.moduleName}';`,
+    ].join('\n');
   }
 
+  /** Every per-call wrapper first, then every batch twin, both in declaration order. */
   private renderWrappers(events: readonly ParsedEvent[]): string {
     if (events.length === 0) {
       return NO_EVENTS_COMMENT;
     }
-    return events.map((event) => this.renderWrapper(event)).join('\n\n');
+    const wrappers = events.map((event) => this.renderWrapper(event));
+    if (this.spec.style === WRAPPER_STYLE.PER_USER) {
+      wrappers.push(...events.map((event) => renderBatchWrapper(event)));
+    }
+    return wrappers.join('\n\n');
   }
 
+  /**
+   * The top-level wrapper takes the payload alone; the per-user one takes
+   * the user id first, then the payload, and forwards the id with the
+   * event.
+   */
   private renderWrapper(event: ParsedEvent): string {
-    const isReporterStyle = this.spec.style === WRAPPER_STYLE.REPORTER;
+    const perUser = this.spec.style === WRAPPER_STYLE.PER_USER;
     const valueParam = WRAPPER_PARAM_BY_TYPE[event.type];
-    const forwardValue = valueParam === '' ? '' : ', value';
-    const reporterParam = isReporterStyle ? 'reporter: UserReporter' : '';
-    const receiver = isReporterStyle ? 'reporter' : 'Keewano';
-    const params = [reporterParam, valueParam].filter((param) => param !== '').join(', ');
+    const params = [perUser ? 'userId: UserId' : '', valueParam]
+      .filter((param) => param !== '')
+      .join(', ');
+    const value = valueParam === '' ? '' : ', value';
     return [
-      `export function report${event.name}(${params}): void {`,
-      `  ${receiver}.reportCustomEvent({ name: '${event.name}'${forwardValue} });`,
+      `export function ${this.reporterNameFor(event.name)}(${params}): void {`,
+      `  Keewano.reportCustomEvent({ ${perUser ? 'userId, ' : ''}name: '${event.name}'${value} });`,
       '}',
     ].join('\n');
   }
+}
+
+/**
+ * The batch twin: the same payload, reported through the `UserReporter`
+ * a `reportUserBatch` callback is handed, so the event lands in that
+ * user's batch.
+ */
+function renderBatchWrapper(event: ParsedEvent): string {
+  const valueParam = WRAPPER_PARAM_BY_TYPE[event.type];
+  const params = ['reporter: UserReporter', valueParam].filter((param) => param !== '').join(', ');
+  const value = valueParam === '' ? '' : ', value';
+  return [
+    `export function ${BATCH_WRAPPER_PREFIX}${event.name}(${params}): void {`,
+    `  reporter.reportCustomEvent({ name: '${event.name}'${value} });`,
+    '}',
+  ].join('\n');
 }
 
 export { TypeScriptEmitter };

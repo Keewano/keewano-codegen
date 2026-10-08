@@ -12,9 +12,11 @@
  *
  * Mirrors the TypeScript SDK: packages/core/src/reports/types/customEvents.ts
  * (CustomEventValue), packages/core/src/events/customEventType.ts
- * (CustomEventTypeValue), packages/core/src/network/types/customEventSet.ts.
- * Checked 2026-08-20. A rename upstream is caught here only by re-checking:
- * this file cannot see that repository.
+ * (CustomEventTypeValue), packages/core/src/network/types/customEventSet.ts,
+ * and for the Node bridge packages/node-sdk/src/types/report.ts (UserId,
+ * WithUserId). Checked 2026-08-20, the Node bridge 2026-10-08. A rename
+ * upstream is caught here only by re-checking: this file cannot see that
+ * repository.
  */
 
 /**
@@ -40,6 +42,18 @@ interface KeewanoCustomEventReporter {
   reportCustomEvent(event: { name: string; value?: KeewanoCustomEventValue }): void;
 }
 
+/** What the Node SDK accepts as an end user's id: a UUID string or a numeric id as a bigint. */
+type KeewanoUserId = string | bigint;
+
+/** The Node SDK's bridge: the same event, named for the end user it belongs to. */
+interface KeewanoPerUserCustomEventReporter {
+  reportCustomEvent(event: {
+    userId: KeewanoUserId;
+    name: string;
+    value?: KeewanoCustomEventValue;
+  }): void;
+}
+
 declare module '@keewano/react-native-sdk' {
   export type CustomEventSet = KeewanoCustomEventSet;
   export const Keewano: KeewanoCustomEventReporter;
@@ -57,5 +71,7 @@ declare module '@keewano/web-sdk' {
 
 declare module '@keewano/node-sdk' {
   export type CustomEventSet = KeewanoCustomEventSet;
+  export type UserId = KeewanoUserId;
   export type UserReporter = KeewanoCustomEventReporter;
+  export const Keewano: KeewanoPerUserCustomEventReporter;
 }

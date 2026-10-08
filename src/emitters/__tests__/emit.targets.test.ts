@@ -8,36 +8,65 @@ import type { EmitTarget } from '../types/emit';
 import { makeEvent } from '../../events/__tests__/helpers/definitionsFile';
 import { emitGeneratedSource } from '../emit';
 
-describe('emitGeneratedSource: node target (relay reporter style)', () => {
-  it('imports CustomEventSet + UserReporter from @keewano/node-sdk and no top-level Keewano', () => {
+describe('emitGeneratedSource: node target (per-user style)', () => {
+  it('imports the Keewano receiver and the three types the two wrappers name', () => {
     const source = emitGeneratedSource({
       events: [makeEvent({ name: 'Tap', type: 0, indexOffset: 0 })],
       target: 'node',
     });
     expect(source).toMatch(
-      /import type \{ CustomEventSet, UserReporter \} from '@keewano\/node-sdk'/,
+      /import type \{ CustomEventSet, UserId, UserReporter \} from '@keewano\/node-sdk'/,
     );
-    expect(source).not.toMatch(/import \{ Keewano \}/);
+    expect(source).toMatch(/import \{ Keewano \} from '@keewano\/node-sdk'/);
   });
 
-  it('threads a UserReporter param and forwards through reporter.reportCustomEvent', () => {
+  it('takes the user id first per call, and the reporter first in the batch twin', () => {
     const source = emitGeneratedSource({
       events: [makeEvent({ name: 'Score', type: 2, indexOffset: 0 })],
       target: 'node',
     });
-    expect(source).toMatch(
-      /export function reportScore\(reporter: UserReporter, value: number\): void \{/,
+    expect(source).toContain(
+      'export function reportScore(userId: UserId, value: number): void {\n' +
+        "  Keewano.reportCustomEvent({ userId, name: 'Score', value });\n}",
     );
-    expect(source).toMatch(/reporter\.reportCustomEvent\(\{ name: 'Score', value \}\)/);
+    expect(source).toContain(
+      'export function batchReportScore(reporter: UserReporter, value: number): void {\n' +
+        "  reporter.reportCustomEvent({ name: 'Score', value });\n}",
+    );
   });
 
-  it('a None-typed event takes only the reporter parameter', () => {
+  it('a None-typed event takes only the user id per call, only the reporter in the twin', () => {
     const source = emitGeneratedSource({
       events: [makeEvent({ name: 'Tap', type: 0, indexOffset: 0 })],
       target: 'node',
     });
-    expect(source).toMatch(/export function reportTap\(reporter: UserReporter\): void \{/);
-    expect(source).toMatch(/reporter\.reportCustomEvent\(\{ name: 'Tap' \}\)/);
+    expect(source).toContain(
+      'export function reportTap(userId: UserId): void {\n' +
+        "  Keewano.reportCustomEvent({ userId, name: 'Tap' });\n}",
+    );
+    expect(source).toContain(
+      'export function batchReportTap(reporter: UserReporter): void {\n' +
+        "  reporter.reportCustomEvent({ name: 'Tap' });\n}",
+    );
+  });
+
+  it('emits every per-call wrapper first, then every batch twin, in declaration order', () => {
+    const source = emitGeneratedSource({
+      events: [
+        makeEvent({ name: 'First', type: 0, indexOffset: 0 }),
+        makeEvent({ name: 'Second', type: 0, indexOffset: 1 }),
+      ],
+      target: 'node',
+    });
+    const order = [
+      'function reportFirst(',
+      'function reportSecond(',
+      'function batchReportFirst(',
+      'function batchReportSecond(',
+    ];
+    const positions = order.map((needle) => source.indexOf(needle));
+    expect(positions.every((at) => at >= 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
   });
 
   it('emits the same customEventSet data block regardless of target', () => {

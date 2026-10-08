@@ -1,8 +1,10 @@
 /**
  * Compare the Python surface in `conformance/__sdk-surfaces/keewano_sdk.py`
- * against what the Python SDK publishes: the seven bridge entry points the
- * generated wrappers call, and the `from_gzip_base64` constructor the
- * generated set is built with.
+ * against what the Python SDK publishes: the bridge entry points the
+ * generated wrappers call - seven on the client bridge and their seven
+ * server twins, told apart by the leading `user_id: UserId` - the
+ * `from_gzip_base64` constructor the generated set is built with, and the
+ * names the generated import line takes from the package's `__init__.py`.
  *
  * Executing the recorded vectors against our stub proves they agree with
  * it; nothing proves the stub agrees with the SDK, so a rename upstream
@@ -29,12 +31,14 @@ const ROOT = resolve(__dirname, '..');
 const SDKS_DIR = process.env.KEEWANO_SDKS_DIR;
 const UPSTREAM_BRIDGE = 'keewano_sdk/codegen.py';
 const UPSTREAM_SET = 'keewano_sdk/internal/custom_event_set.py';
+const UPSTREAM_INIT = 'keewano_sdk/__init__.py';
 const OURS_PYTHON = 'conformance/__sdk-surfaces/keewano_sdk.py';
 const PYTHON_VECTOR = 'conformance/single-event/expected/python.generated.py';
 
 /** What every generated file writes down literally; a rename upstream is a broken run. */
 const SET_CONSTRUCTOR = 'from_gzip_base64';
-const GENERATED_IMPORT = 'from keewano_sdk import CustomEventSet, KeewanoCodegen';
+const GENERATED_IMPORT =
+  'from keewano_sdk import CustomEventSet, KeewanoCodegen, KeewanoServerCodegen, UserId';
 
 /**
  * A surface that reads as empty is never a pass. Upstream it means the file
@@ -73,8 +77,28 @@ function checkVector() {
   return broken;
 }
 
-/** @param {string[]} paths - the bridge and the set constructor, one checkout. */
-function comparePython([bridgePath, setPath]) {
+/**
+ * Every name the generated import line asks for must be bound in the package.
+ * `from keewano_sdk import X` never consults __all__, so the names are looked
+ * for in code with strings and comments blanked: __all__'s entries and a
+ * commented-out import both vanish, and what is left is the imports.
+ */
+function checkExports(initSource) {
+  const bare = bareDeclarations(initSource);
+  const names = GENERATED_IMPORT.replace('from keewano_sdk import ', '').split(', ');
+  let missing = 0;
+  for (const name of names) {
+    if (new RegExp(String.raw`\b${name}\b`).test(bare)) continue;
+    console.error(
+      `python: ${UPSTREAM_INIT} no longer exports ${name}, which every generated file imports`,
+    );
+    missing += 1;
+  }
+  return missing;
+}
+
+/** @param {string[]} paths - the bridge, the set constructor and the package init, one checkout. */
+function comparePython([bridgePath, setPath, initPath]) {
   const upstream = readBridgeSignatures(readFileSync(bridgePath, 'utf8'));
   const ours = readBridgeSignatures(
     readOwnFile({ path: OURS_PYTHON, wantedFor: 'the surface it compares' }),
@@ -87,11 +111,15 @@ function comparePython([bridgePath, setPath]) {
     `python: ${ours.length - missing} of ${upstream.length} bridge entry points mirrored ` +
       `from ${stamp}`,
   );
-  return missing + checkSetConstructor(readFileSync(setPath, 'utf8'));
+  return (
+    missing +
+    checkSetConstructor(readFileSync(setPath, 'utf8')) +
+    checkExports(readFileSync(initPath, 'utf8'))
+  );
 }
 
 const python = findUpstreamCheckout({
-  suffixes: [UPSTREAM_BRIDGE, UPSTREAM_SET],
+  suffixes: [UPSTREAM_BRIDGE, UPSTREAM_SET, UPSTREAM_INIT],
   overrideEnv: 'KEEWANO_PYTHON_SDK',
   repoRoot: ROOT,
   sdksDirectory: SDKS_DIR,
@@ -100,8 +128,8 @@ const python = findUpstreamCheckout({
 let status = 0;
 if (python.paths === null) {
   console.error(
-    `python: no checkout carrying ${UPSTREAM_BRIDGE} and ${UPSTREAM_SET} was found, so the ` +
-      `surface was not compared - looked under ${python.searched.join(', ')}` +
+    `python: no checkout carrying ${UPSTREAM_BRIDGE}, ${UPSTREAM_SET} and ${UPSTREAM_INIT} ` +
+      `was found, so the surface was not compared - looked under ${python.searched.join(', ')}` +
       (python.nearMiss === undefined ? '' : `; ${python.nearMiss}`),
   );
   /** A typo in a variable somebody set on purpose is never an unverified run to accept. */

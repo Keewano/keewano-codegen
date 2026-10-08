@@ -129,12 +129,12 @@ type it extends is gone.
 
 What each pins beyond the bridge overloads:
 
-| Check                          | Also compared                                                                             |
-| ------------------------------ | ----------------------------------------------------------------------------------------- |
-| `check-sdk-surfaces.cjs`       | the set's public properties and initializers, and `extension KeewanoSDK`                  |
-| `check-android-surface.cjs`    | the asset name the SDK looks up at launch, the fixed generated package, `fun KeewanoSDK.` |
-| `check-python-surface.cjs`     | the `from_gzip_base64` constructor, and the import line the vectors write                 |
-| `check-typescript-surface.cjs` | the fields of the set and of one event entry, each difference named with its direction    |
+| Check                          | Also compared                                                                                                       |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `check-sdk-surfaces.cjs`       | the set's public properties and initializers, and `extension KeewanoSDK`                                            |
+| `check-android-surface.cjs`    | the asset name the SDK looks up at launch, the fixed generated package, `fun KeewanoSDK.`                           |
+| `check-python-surface.cjs`     | the `from_gzip_base64` constructor, the import line the vectors write, and each of its names bound in `__init__.py` |
+| `check-typescript-surface.cjs` | the fields of the set and of one event entry, each difference named with its direction                              |
 
 They compare declarations rather than building, because building the real iOS
 SDK needs macOS and the real Android module needs Gradle and the Android

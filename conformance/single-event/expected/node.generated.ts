@@ -7,9 +7,15 @@
  *   2500  Event00  (None)
  */
 
-import type { CustomEventSet, UserReporter } from '@keewano/node-sdk';
+import type { CustomEventSet, UserId, UserReporter } from '@keewano/node-sdk';
 
-export function reportEvent00(reporter: UserReporter): void {
+import { Keewano } from '@keewano/node-sdk';
+
+export function reportEvent00(userId: UserId): void {
+  Keewano.reportCustomEvent({ userId, name: 'Event00' });
+}
+
+export function batchReportEvent00(reporter: UserReporter): void {
   reporter.reportCustomEvent({ name: 'Event00' });
 }
 

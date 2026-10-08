@@ -1,8 +1,8 @@
 /**
  * The Python target: one bridge entry point per payload type instead of
- * overloads, snake_case wrapper names, and the set built through
- * `from_gzip_base64` - the seam docs/custom-events.md in the Python SDK
- * specifies.
+ * overloads, snake_case wrapper names, a server twin of every wrapper, and
+ * the set built through `from_gzip_base64` - the seam docs/custom-events.md
+ * in the Python SDK specifies.
  */
 
 import type { CustomEventTypeValue } from '../../events/customEventType';
@@ -59,7 +59,89 @@ describe('the Python target: wrappers', () => {
     const source = emitGeneratedSource({ events: [], target: 'python' });
     expect(source).toContain('from keewano_sdk import CustomEventSet\n');
     expect(source).not.toContain('KeewanoCodegen');
+    expect(source).not.toContain('KeewanoServerCodegen');
+    expect(source).not.toContain('server_report_');
     expect(source).toContain('# (no custom events declared yet)');
+  });
+});
+
+/** [payload type, the server wrapper's signature, what reaches the server bridge]. */
+const SERVER_PAYLOADS: readonly [CustomEventTypeValue, string, string][] = [
+  [0, 'server_report_tap(user_id: UserId)', 'report_custom_event(user_id, 2500)'],
+  [
+    1,
+    'server_report_tap(user_id: UserId, value: str)',
+    'report_custom_event_str(user_id, 2500, value)',
+  ],
+  [
+    2,
+    'server_report_tap(user_id: UserId, value: int)',
+    'report_custom_event_uint(user_id, 2500, value)',
+  ],
+  [
+    3,
+    'server_report_tap(user_id: UserId, value: bool)',
+    'report_custom_event_bool(user_id, 2500, value)',
+  ],
+  [
+    4,
+    'server_report_tap(user_id: UserId, value: int)',
+    'report_custom_event_uint(user_id, 2500, value)',
+  ],
+  [
+    5,
+    'server_report_tap(user_id: UserId, x: int, y: int)',
+    'report_custom_event_ushort_pair(user_id, 2500, x, y)',
+  ],
+  [
+    6,
+    'server_report_tap(user_id: UserId, value: int)',
+    'report_custom_event_uint(user_id, 2500, value)',
+  ],
+];
+
+describe('the Python target: server wrappers', () => {
+  it.each(SERVER_PAYLOADS)('payload type %i takes %s', (type, signature, call) => {
+    const source = emitPython(type);
+    expect(source).toContain(`def ${signature} -> None:`);
+    expect(source).toContain(`KeewanoServerCodegen.${call}`);
+  });
+
+  it('prefixes the client name, so the server name is derived from it', () => {
+    const source = emitGeneratedSource({
+      events: [makeEvent({ name: 'EnemyKilled', type: 1, indexOffset: 0 })],
+      target: 'python',
+    });
+    expect(source).toContain('def report_enemy_killed(value: str) -> None:');
+    expect(source).toContain(
+      'def server_report_enemy_killed(user_id: UserId, value: str) -> None:',
+    );
+  });
+
+  it('imports both bridges and the UserId alias the server wrappers annotate with', () => {
+    expect(emitPython(1)).toContain(
+      'from keewano_sdk import CustomEventSet, KeewanoCodegen, KeewanoServerCodegen, UserId\n',
+    );
+  });
+
+  it('emits every client wrapper first, then every server wrapper, in declaration order', () => {
+    const source = emitGeneratedSource({
+      events: [
+        makeEvent({ name: 'First', type: 0, indexOffset: 0 }),
+        makeEvent({ name: 'Second', type: 0, indexOffset: 1 }),
+      ],
+      target: 'python',
+    });
+    const order = [
+      'def report_first',
+      'def report_second',
+      'def server_report_first',
+      'def server_report_second',
+    ];
+    const positions = order.map((needle) => source.indexOf(needle));
+    expect(positions.every((at) => at >= 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    expect(source).toContain('(2501)\n\n\ndef server_report_first');
   });
 });
 

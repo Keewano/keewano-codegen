@@ -5,9 +5,12 @@
 # calls are what resolve the bridge names, which Python looks up only when the
 # line inside a wrapper body actually executes.
 #
-# Mirrors the Python SDK: keewano_sdk/codegen.py (the seven bridge entry
-# points) and keewano_sdk/internal/custom_event_set.py (from_gzip_base64),
-# both re-exported from keewano_sdk/__init__.py. Checked 2026-08-28 against
+# Mirrors the Python SDK: keewano_sdk/codegen.py (the seven client bridge entry
+# points on KeewanoCodegen and their seven server twins on KeewanoServerCodegen,
+# which take the end user's id first), keewano_sdk/server_sdk.py (the UserId
+# alias the server wrappers annotate with) and
+# keewano_sdk/internal/custom_event_set.py (from_gzip_base64), all re-exported
+# from keewano_sdk/__init__.py. Checked 2026-08-28 against
 # the KMP-2004 branch; npm run check:surfaces compares these declarations
 # against that checkout, so a rename upstream fails there rather than
 # staying quiet here.
@@ -18,6 +21,10 @@
 # Used by scripts/check-native-vectors.sh; nothing ships from this folder.
 
 import base64
+import uuid
+from typing import Union
+
+UserId = Union[int, str, uuid.UUID]
 
 
 class CustomEventSet:
@@ -67,4 +74,34 @@ class KeewanoCodegen:
 
     @staticmethod
     def report_custom_event_ushort_pair(event_id: int, x: int, y: int) -> None:
+        pass
+
+
+class KeewanoServerCodegen:
+    @staticmethod
+    def report_custom_event(user_id: UserId, event_id: int) -> None:
+        pass
+
+    @staticmethod
+    def report_custom_event_int(user_id: UserId, event_id: int, value: int) -> None:
+        pass
+
+    @staticmethod
+    def report_custom_event_uint(user_id: UserId, event_id: int, value: int) -> None:
+        pass
+
+    @staticmethod
+    def report_custom_event_bool(user_id: UserId, event_id: int, value: bool) -> None:
+        pass
+
+    @staticmethod
+    def report_custom_event_float(user_id: UserId, event_id: int, value: float) -> None:
+        pass
+
+    @staticmethod
+    def report_custom_event_str(user_id: UserId, event_id: int, value: str) -> None:
+        pass
+
+    @staticmethod
+    def report_custom_event_ushort_pair(user_id: UserId, event_id: int, x: int, y: int) -> None:
         pass

@@ -11,25 +11,47 @@
  *   2504  X00  (UnsignedShortVec2)
  */
 
-import type { CustomEventSet, UserReporter } from '@keewano/node-sdk';
+import type { CustomEventSet, UserId, UserReporter } from '@keewano/node-sdk';
 
-export function reportA00(reporter: UserReporter, value: string): void {
+import { Keewano } from '@keewano/node-sdk';
+
+export function reportA00(userId: UserId, value: string): void {
+  Keewano.reportCustomEvent({ userId, name: 'A00', value });
+}
+
+export function reportA10(userId: UserId, value: number): void {
+  Keewano.reportCustomEvent({ userId, name: 'A10', value });
+}
+
+export function reportA9(userId: UserId, value: boolean): void {
+  Keewano.reportCustomEvent({ userId, name: 'A9', value });
+}
+
+export function reportB00(userId: UserId, value: Date): void {
+  Keewano.reportCustomEvent({ userId, name: 'B00', value });
+}
+
+export function reportX00(userId: UserId, value: { x: number; y: number }): void {
+  Keewano.reportCustomEvent({ userId, name: 'X00', value });
+}
+
+export function batchReportA00(reporter: UserReporter, value: string): void {
   reporter.reportCustomEvent({ name: 'A00', value });
 }
 
-export function reportA10(reporter: UserReporter, value: number): void {
+export function batchReportA10(reporter: UserReporter, value: number): void {
   reporter.reportCustomEvent({ name: 'A10', value });
 }
 
-export function reportA9(reporter: UserReporter, value: boolean): void {
+export function batchReportA9(reporter: UserReporter, value: boolean): void {
   reporter.reportCustomEvent({ name: 'A9', value });
 }
 
-export function reportB00(reporter: UserReporter, value: Date): void {
+export function batchReportB00(reporter: UserReporter, value: Date): void {
   reporter.reportCustomEvent({ name: 'B00', value });
 }
 
-export function reportX00(reporter: UserReporter, value: { x: number; y: number }): void {
+export function batchReportX00(reporter: UserReporter, value: { x: number; y: number }): void {
   reporter.reportCustomEvent({ name: 'X00', value });
 }
 
