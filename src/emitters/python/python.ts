@@ -12,12 +12,13 @@
  * One file serves both halves of the Python SDK, which ship in a single
  * package and are initialized from the same `CUSTOM_EVENT_SET`: every event
  * gets a client wrapper, `report_<name>(...)`, over `KeewanoCodegen`, and a
- * server wrapper, `server_report_<name>(user_id, ...)`, over
- * `KeewanoServerCodegen` - the same payload routing with the end user's id
- * first. The prefix keeps the two apart without a namespace, and since every
- * server name is a client name with it prepended, two events collide on the
- * server side exactly when they collide on the client side. The map travels as
- * base64 through `from_gzip_base64`, never as a `bytes([...])` literal:
+ * server wrapper, `server_report_<name>(entity_id, ...)`, over
+ * `KeewanoServerCodegen` - the same payload routing with the id of the
+ * entity it reports on first. The prefix keeps the two apart without a
+ * namespace, and since every server name is a client name with it prepended,
+ * two events collide on the server side exactly when they collide on the
+ * client side. The map travels as base64 through `from_gzip_base64`, never as
+ * a `bytes([...])` literal:
  * a literal of any real size bloats the file and is slow to parse.
  * Deterministic by construction, like every emitter here.
  */
@@ -37,8 +38,8 @@ const PYTHON = {
   BRIDGE: 'KeewanoCodegen',
   SERVER_BRIDGE: 'KeewanoServerCodegen',
   SERVER_PREFIX: 'server_',
-  /** The SDK's alias for what a server call accepts as a user id (int, GUID str or uuid.UUID). */
-  USER_ID_TYPE: 'UserId',
+  /** The SDK's alias for what a server call accepts as an entity id (int, GUID str or uuid.UUID). */
+  ENTITY_ID_TYPE: 'EntityId',
   COMMENT: '#',
   FORMATTER_HINT: 'black, ruff, flake8',
 } as const;
@@ -49,8 +50,9 @@ const PYTHON = {
  * because that is what they are on the wire - the same routing the
  * Kotlin and Swift wrappers use - and the type the backend applies
  * comes from the registered map, not from which entry point was called.
- * The bridge's `_int` and `_float` entry points serve no declared type
- * today, so no wrapper calls them.
+ * `int` calls `report_custom_event_int` and `float` calls
+ * `report_custom_event_float`: a signed `int32` and a `float32` are
+ * different bytes from a `uint32`, so they cannot share its entry point.
  */
 const PAYLOAD_BY_TYPE: Readonly<Record<CustomEventTypeValue, PythonPayload>> = {
   0: { parameters: '', argument: '', method: 'report_custom_event' },
@@ -64,6 +66,8 @@ const PAYLOAD_BY_TYPE: Readonly<Record<CustomEventTypeValue, PythonPayload>> = {
     method: 'report_custom_event_ushort_pair',
   },
   6: { parameters: 'value: int', argument: ', value', method: 'report_custom_event_uint' },
+  7: { parameters: 'value: int', argument: ', value', method: 'report_custom_event_int' },
+  8: { parameters: 'value: float', argument: ', value', method: 'report_custom_event_float' },
 };
 
 class PythonEmitter implements Emitter {
@@ -104,7 +108,7 @@ function renderImport(events: readonly ParsedEvent[]): string {
   const names =
     events.length === 0
       ? [PYTHON.SET_TYPE]
-      : [PYTHON.SET_TYPE, PYTHON.BRIDGE, PYTHON.SERVER_BRIDGE, PYTHON.USER_ID_TYPE];
+      : [PYTHON.SET_TYPE, PYTHON.BRIDGE, PYTHON.SERVER_BRIDGE, PYTHON.ENTITY_ID_TYPE];
   return `from ${PYTHON.MODULE} import ${names.join(', ')}`;
 }
 
@@ -146,14 +150,14 @@ function renderWrapper(event: ParsedEvent): string {
   ].join('\n');
 }
 
-/** The server twin of `renderWrapper`: same bridge method name, the user id prepended. */
+/** The server twin of `renderWrapper`: same bridge method name, the entity id prepended. */
 function renderServerWrapper(event: ParsedEvent): string {
   const { parameters, argument, method } = PAYLOAD_BY_TYPE[event.type];
-  const userParameter = `user_id: ${PYTHON.USER_ID_TYPE}`;
-  const allParameters = parameters === '' ? userParameter : `${userParameter}, ${parameters}`;
+  const entityParameter = `entity_id: ${PYTHON.ENTITY_ID_TYPE}`;
+  const allParameters = parameters === '' ? entityParameter : `${entityParameter}, ${parameters}`;
   return [
     `def ${PYTHON.SERVER_PREFIX}report_${snakeCase(event.name)}(${allParameters}) -> None:`,
-    `${PYTHON.INDENT}${PYTHON.SERVER_BRIDGE}.${method}(user_id, ${String(event.id)}${argument})`,
+    `${PYTHON.INDENT}${PYTHON.SERVER_BRIDGE}.${method}(entity_id, ${String(event.id)}${argument})`,
   ].join('\n');
 }
 

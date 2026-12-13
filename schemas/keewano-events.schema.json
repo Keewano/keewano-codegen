@@ -23,8 +23,18 @@
           },
           "eventValueType": {
             "type": "string",
-            "description": "Payload type, spelled as the generator's help prints it: none, string, uint, bool, timestamp, ushortvec2, price_usd_cent.",
-            "enum": ["none", "string", "uint", "bool", "timestamp", "ushortvec2", "price_usd_cent"]
+            "description": "Payload type, spelled as the generator's help prints it: none, string, uint, bool, timestamp, ushortvec2, price_usd_cent, int, float.",
+            "enum": [
+              "none",
+              "string",
+              "uint",
+              "bool",
+              "timestamp",
+              "ushortvec2",
+              "price_usd_cent",
+              "int",
+              "float"
+            ]
           }
         }
       }

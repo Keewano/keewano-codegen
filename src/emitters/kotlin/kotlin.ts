@@ -52,7 +52,9 @@ const KOTLIN = {
  * As in Swift, `timestamp` and `price_usd_cent` have no call of their own
  * and travel through the unsigned one, because that is what they are on
  * the wire; the type the backend applies comes from the registered map,
- * not from which call was made.
+ * not from which call was made. `int` takes an `Int` and `float` a `Float`,
+ * so each reaches the overload that writes a signed `int32` or a `float32`,
+ * different bytes from the unsigned `uint32`.
  *
  * `ushortvec2` is the one payload with a bridge method of its own, taking
  * both halves. The wrapper hands them over as written and the SDK decides
@@ -70,6 +72,8 @@ const PAYLOAD_BY_TYPE: Readonly<Record<CustomEventTypeValue, KotlinPayload>> = {
   4: { parameters: 'value: Long', argument: ', value' },
   5: { parameters: 'x: Int, y: Int', argument: ', x, y', method: SDK.REPORT_USHORT_PAIR },
   6: { parameters: 'value: Long', argument: ', value' },
+  7: { parameters: 'value: Int', argument: ', value' },
+  8: { parameters: 'value: Float', argument: ', value' },
 };
 
 class KotlinEmitter implements Emitter {

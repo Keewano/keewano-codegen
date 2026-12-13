@@ -44,9 +44,9 @@ describe('emitGeneratedSource: event validation at the emit boundary', () => {
   it('rejects an out-of-range event type instead of emitting a broken wrapper', () => {
     expect(() =>
       emitGeneratedSource({
-        events: [makeEvent({ name: 'Tap', type: 7 as ParsedEvent['type'], indexOffset: 0 })],
+        events: [makeEvent({ name: 'Tap', type: 9 as ParsedEvent['type'], indexOffset: 0 })],
       }),
-    ).toThrow(/emit: unsupported event type 7/);
+    ).toThrow(/emit: unsupported event type 9/);
   });
 
   it('rejects a prototype-chain type key instead of resolving it through the wrapper table', () => {

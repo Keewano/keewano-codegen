@@ -117,6 +117,7 @@ describe('parseEventDefinitions: rejection cases', () => {
       'InAppPurchase',
       'AdRevenue',
       'CustomEvent',
+      'EntityBatch',
       'UserBatch',
     ]) {
       expect(RESERVED_EVENT_NAMES.has(name)).toBe(true);

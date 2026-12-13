@@ -40,7 +40,7 @@ describe('custom event types', () => {
     expect(isCustomEventType(tag)).toBe(true);
   });
 
-  it.each([-1, 7, 1.5, '1', null, undefined, {}])('rejects %p', (value) => {
+  it.each([-1, 9, 1.5, '1', null, undefined, {}])('rejects %p', (value) => {
     expect(isCustomEventType(value)).toBe(false);
   });
 });

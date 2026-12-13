@@ -5,7 +5,8 @@ import type { CustomEventDataTypeName, CustomEventTypeValue } from '../customEve
  *
  * eventName - event name; becomes an identifier in every target language.
  * eventValueType - payload type, spelled as the help prints it (`none`,
- *   `string`, `uint`, `bool`, `timestamp`, `ushortvec2`, `price_usd_cent`).
+ *   `string`, `uint`, `bool`, `timestamp`, `ushortvec2`, `price_usd_cent`,
+ *   `int`, `float`).
  */
 interface RawEventDefinition {
   eventName: string;

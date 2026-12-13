@@ -24,6 +24,8 @@ const PAYLOADS: readonly [CustomEventTypeValue, string, string][] = [
   [4, 'reportTap(value: Long)', 'reportCustomEvent(2500, value)'],
   [5, 'reportTap(x: Int, y: Int)', 'reportCustomEventUShortPair(2500, x, y)'],
   [6, 'reportTap(value: Long)', 'reportCustomEvent(2500, value)'],
+  [7, 'reportTap(value: Int)', 'reportCustomEvent(2500, value)'],
+  [8, 'reportTap(value: Float)', 'reportCustomEvent(2500, value)'],
 ];
 
 const emitKotlin = (type: CustomEventTypeValue): string =>

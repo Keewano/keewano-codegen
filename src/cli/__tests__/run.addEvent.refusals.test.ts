@@ -58,7 +58,7 @@ describe('cli.run: add refusals', () => {
   });
 
   it('refuses a payload type it does not have', async () => {
-    const { exit, stderr } = await runCli(['add', 'Tap', '--type', 'float', '--input', file()]);
+    const { exit, stderr } = await runCli(['add', 'Tap', '--type', 'double', '--input', file()]);
     expect(exit).toBe(EXIT_CODES.VALIDATION);
     expect(stderr).toMatch(/--type must be one of/);
   });

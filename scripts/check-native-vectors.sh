@@ -123,8 +123,8 @@ report_swift6() {
 # not exist imported perfectly. Hence the second half - every generated
 # wrapper is called once, with a dummy argument per annotation, which is what
 # makes the bridge names resolve. That covers the server wrappers too
-# (server_report_*, over KeewanoServerCodegen), whose user_id is annotated with
-# the SDK's UserId alias and gets a dummy id. An annotation with no dummy stops the check
+# (server_report_*, over KeewanoServerCodegen), whose entity_id is annotated with
+# the SDK's EntityId alias and gets a dummy id. An annotation with no dummy stops the check
 # rather than skipping the wrapper, so a new payload type is noticed here
 # instead of quietly losing its coverage.
 if have_image "${PYTHON_IMAGE}"; then
@@ -139,9 +139,9 @@ sys.path.insert(0, '/w/conformance/__sdk-surfaces')
 spec = importlib.util.spec_from_file_location('generated', '/w/${vector#"${root}/"}')
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
-dummy = {int: 0, str: '', bool: False}
-if hasattr(module, 'UserId'):
-    dummy[module.UserId] = 1
+dummy = {int: 0, float: 0.0, str: '', bool: False}
+if hasattr(module, 'EntityId'):
+    dummy[module.EntityId] = 1
 for name, wrapper in vars(module).items():
     if not name.startswith(('report_', 'server_report_')) or not callable(wrapper):
         continue

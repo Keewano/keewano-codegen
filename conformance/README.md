@@ -12,7 +12,7 @@ the SDKs already ship.
 conformance/
   __sdk-surfaces/     what a generated file is allowed to use, per language
   empty-set/          corpus: no events at all
-  many-events/        corpus: ten events
+  many-events/        corpus: twelve events
   single-event/       corpus: one event
   sort-order/         corpus: names whose order differs between natural and code-unit sorting
   tsconfig.json       compiles the TypeScript vectors and the surfaces together
@@ -97,9 +97,11 @@ The native check runs on demand because the toolchains are large images. It
 proves the generated code is valid and well formed against the surface as
 written down here. On its own that would be circular - a rename upstream would
 leave these files compiling against a surface no SDK still has - so
-`npm run check:surfaces` reads the declarations out of the SDK checkouts and
-fails on anything this folder claims and they do not, the entry point the
-reporters extend included. It compares declarations rather than building: the
+`npm run check:surfaces` reads the declarations out of the SDK checkouts. For
+Swift, Kotlin and Python a claim the SDK does not make fails the run, the entry
+point the reporters extend included; for TypeScript it compares only the
+`CustomEventSet` and entry fields, prints each difference and never fails on
+one, and the Node bridge names are not compared at all. It compares declarations rather than building: the
 real build needs macOS for iOS and Gradle for Android, so the end-to-end check
 belongs in those repositories.
 

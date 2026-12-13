@@ -5,7 +5,7 @@
 # Events, in declaration order (id = 2500 + position):
 #   2500  Event00  (None)
 
-from keewano_sdk import CustomEventSet, KeewanoCodegen, KeewanoServerCodegen, UserId
+from keewano_sdk import CustomEventSet, KeewanoCodegen, KeewanoServerCodegen, EntityId
 
 CUSTOM_EVENT_SET = CustomEventSet.from_gzip_base64(
     version=2673883758,
@@ -18,5 +18,5 @@ def report_event00() -> None:
     KeewanoCodegen.report_custom_event(2500)
 
 
-def server_report_event00(user_id: UserId) -> None:
-    KeewanoServerCodegen.report_custom_event(user_id, 2500)
+def server_report_event00(entity_id: EntityId) -> None:
+    KeewanoServerCodegen.report_custom_event(entity_id, 2500)

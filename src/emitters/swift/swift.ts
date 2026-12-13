@@ -26,6 +26,7 @@ const SWIFT = {
   BRIDGE: 'KeewanoCodegen',
   REPORT: 'reportCustomEvent',
   REPORT_USHORT_PAIR: 'reportCustomEventUShortPair',
+  REPORT_INT: 'reportCustomEventInt',
   FORMATTER_HINT: '.swiftformat, .swiftlint.yml',
 } as const;
 
@@ -39,9 +40,11 @@ const SWIFT = {
  * on a value the SDK could have refused with a log. `timestamp` and
  * `price_usd_cent` go through that overload because that is what they
  * are on the wire, a uint32; the type the backend applies comes from the
- * registered map, not from which overload was called. `ushortvec2` has
- * a bridge call of its own, because a pair cannot be spelled as one
- * number.
+ * registered map, not from which overload was called. `int` takes an
+ * `Int` and `float` a `Float`, so each reaches the overload that writes
+ * a signed `int32` or a `float32`, different bytes from the unsigned
+ * `uint32`. `ushortvec2` has a bridge call of its own, because a pair
+ * cannot be spelled as one number.
  */
 const PAYLOAD_BY_TYPE: Readonly<Record<CustomEventTypeValue, SwiftPayload>> = {
   0: { parameters: '', argument: '' },
@@ -51,6 +54,8 @@ const PAYLOAD_BY_TYPE: Readonly<Record<CustomEventTypeValue, SwiftPayload>> = {
   4: { parameters: '_ value: Int64', argument: ', value' },
   5: { parameters: 'x: Int, y: Int', argument: ', x, y', method: SWIFT.REPORT_USHORT_PAIR },
   6: { parameters: '_ value: Int64', argument: ', value' },
+  7: { parameters: '_ value: Int', argument: ', value', method: SWIFT.REPORT_INT },
+  8: { parameters: '_ value: Float', argument: ', value' },
 };
 
 class SwiftEmitter implements Emitter {

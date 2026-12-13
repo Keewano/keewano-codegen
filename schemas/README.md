@@ -10,13 +10,13 @@ stated. Editing it changes what the generator accepts.
 
 ## What it fixes, and why
 
-| Field            | Rule                                                                                 | Reason                                                                                                                                                            |
-| ---------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `events`         | required, an array                                                                   | an entry's position in it is the event's wire id (2500 plus the index), so the array is the numbering and nothing else is                                         |
-| `eventName`      | `^[A-Z][A-Za-z0-9_]*$`                                                               | the name becomes an identifier in every target language, so it has to be legal in all of them, and PascalCase keeps the generated `report<Name>` wrapper readable |
-| `eventName`      | at most 128 characters                                                               | the name is written to the wire behind a varint length, and an unbounded name would also let a pathological input dominate the gzip pass                          |
-| `eventValueType` | one of `none`, `string`, `uint`, `bool`, `timestamp`, `ushortvec2`, `price_usd_cent` | the payload types by their wire names, spelled as the ingestion service spells them; any other spelling has no encoding                                           |
-| -                | no other properties, at either level                                                 | an unknown key is a typo the author wants to hear about                                                                                                           |
+| Field            | Rule                                                                                                 | Reason                                                                                                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `events`         | required, an array                                                                                   | an entry's position in it is the event's wire id (2500 plus the index), so the array is the numbering and nothing else is                                         |
+| `eventName`      | `^[A-Z][A-Za-z0-9_]*$`                                                                               | the name becomes an identifier in every target language, so it has to be legal in all of them, and PascalCase keeps the generated `report<Name>` wrapper readable |
+| `eventName`      | at most 128 characters                                                                               | the name is written to the wire behind a varint length, and an unbounded name would also let a pathological input dominate the gzip pass                          |
+| `eventValueType` | one of `none`, `string`, `uint`, `bool`, `timestamp`, `ushortvec2`, `price_usd_cent`, `int`, `float` | the payload types by their wire names, spelled as the ingestion service spells them; any other spelling has no encoding                                           |
+| -                | no other properties, at either level                                                                 | an unknown key is a typo the author wants to hear about                                                                                                           |
 
 The `eventValueType` list mirrors `CUSTOM_EVENT_DATA_TYPE_NAME_BY_TYPE` in
 `src/events/customEventType.ts`. A test compares the two, so widening one

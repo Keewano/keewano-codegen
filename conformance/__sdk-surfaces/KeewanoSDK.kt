@@ -2,7 +2,7 @@
 // compiled rather than assumed.
 //
 // Mirrors the Android SDK: keewano-sdk/src/main/kotlin/com/keewano/sdk/
-// KeewanoCodegen.kt (the six bridge overloads) and KeewanoSDK.kt (the object
+// KeewanoCodegen.kt (the seven bridge overloads) and KeewanoSDK.kt (the object
 // the reporters extend). Checked 2026-08-25, the day the SDK published the
 // bridge; `npm run check:surfaces` compares these declarations against that
 // checkout, so a rename upstream fails there rather than staying quiet here.

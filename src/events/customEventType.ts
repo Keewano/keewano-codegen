@@ -1,6 +1,6 @@
 /**
  * The payload-type tags of custom events and the first reserved wire
- * id. The seven values are pinned to integer literals because the
+ * id. The nine values are pinned to integer literals because the
  * server-side enum uses the same numbering; the names are for humans.
  */
 
@@ -13,9 +13,11 @@ const CustomEventType = {
   Timestamp: 4,
   UnsignedShortVec2: 5,
   PriceInUSDCents: 6,
+  Int: 7,
+  Float: 8,
 } as const;
 
-/** Union of the seven tags, derived so the table stays the only source. */
+/** Union of the nine tags, derived so the table stays the only source. */
 type CustomEventTypeValue = (typeof CustomEventType)[keyof typeof CustomEventType];
 
 /** Human-readable name per type tag; documentation only, never on the wire. */
@@ -27,6 +29,8 @@ const CUSTOM_EVENT_TYPE_NAME_BY_TYPE: Readonly<Record<CustomEventTypeValue, stri
   4: 'Timestamp',
   5: 'UnsignedShortVec2',
   6: 'PriceInUSDCents',
+  7: 'Int',
+  8: 'Float',
 };
 
 /**
@@ -48,9 +52,11 @@ const CUSTOM_EVENT_DATA_TYPE_NAME_BY_TYPE = {
   4: 'timestamp',
   5: 'ushortvec2',
   6: 'price_usd_cent',
+  7: 'int',
+  8: 'float',
 } as const satisfies Readonly<Record<CustomEventTypeValue, string>>;
 
-/** The seven wire spellings, derived from the table so it stays the only source. */
+/** The nine wire spellings, derived from the table so it stays the only source. */
 type CustomEventDataTypeName = (typeof CUSTOM_EVENT_DATA_TYPE_NAME_BY_TYPE)[CustomEventTypeValue];
 
 /**
@@ -90,12 +96,12 @@ function isCustomEventId(value: unknown): value is number {
   );
 }
 
-/** True for one of the seven payload-type tags; own keys only. */
+/** True for one of the nine payload-type tags; own keys only. */
 function isCustomEventType(value: unknown): value is CustomEventTypeValue {
   return typeof value === 'number' && Object.hasOwn(CUSTOM_EVENT_TYPE_NAME_BY_TYPE, value);
 }
 
-/** True for one of the seven wire spellings, exactly as written; own keys only. */
+/** True for one of the nine wire spellings, exactly as written; own keys only. */
 function isCustomEventDataTypeName(value: string): value is CustomEventDataTypeName {
   return Object.hasOwn(CUSTOM_EVENT_TYPE_BY_DATA_TYPE_NAME, value);
 }

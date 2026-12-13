@@ -27,7 +27,7 @@ const MANIFEST_SCHEMA_VERSION = 1;
  * is the same reason `emitGeneratedSource` rebuilds rather than accepts.
  *
  * `buildCustomEventSet` holds the list to the contract on the way through, so a
- * type outside the seven is refused here rather than rendered as a `dataType`
+ * type outside the nine is refused here rather than rendered as a `dataType`
  * the document type declares required and `JSON.stringify` then omits, and a
  * list out of wire-id order is refused rather than written under a doc that
  * promises that order.

@@ -7,13 +7,13 @@
 #
 # Mirrors the Python SDK: keewano_sdk/codegen.py (the seven client bridge entry
 # points on KeewanoCodegen and their seven server twins on KeewanoServerCodegen,
-# which take the end user's id first), keewano_sdk/server_sdk.py (the UserId
-# alias the server wrappers annotate with) and
+# which take the id of the entity they report on first), keewano_sdk/config.py
+# (the EntityId alias the server wrappers annotate with) and
 # keewano_sdk/internal/custom_event_set.py (from_gzip_base64), all re-exported
-# from keewano_sdk/__init__.py. Checked 2026-08-28 against
-# the KMP-2004 branch; npm run check:surfaces compares these declarations
-# against that checkout, so a rename upstream fails there rather than
-# staying quiet here.
+# from keewano_sdk/__init__.py. Checked 2026-11-23 against the Python SDK
+# checkout; npm run check:surfaces compares these declarations against the
+# checkout it finds, so a rename upstream fails there rather than staying
+# quiet here.
 #
 # from_gzip_base64 really decodes, so a vector whose payload is not base64 fails
 # the import instead of passing as text that merely looks right.
@@ -24,7 +24,7 @@ import base64
 import uuid
 from typing import Union
 
-UserId = Union[int, str, uuid.UUID]
+EntityId = Union[int, str, uuid.UUID]
 
 
 class CustomEventSet:
@@ -79,29 +79,29 @@ class KeewanoCodegen:
 
 class KeewanoServerCodegen:
     @staticmethod
-    def report_custom_event(user_id: UserId, event_id: int) -> None:
+    def report_custom_event(entity_id: EntityId, event_id: int) -> None:
         pass
 
     @staticmethod
-    def report_custom_event_int(user_id: UserId, event_id: int, value: int) -> None:
+    def report_custom_event_int(entity_id: EntityId, event_id: int, value: int) -> None:
         pass
 
     @staticmethod
-    def report_custom_event_uint(user_id: UserId, event_id: int, value: int) -> None:
+    def report_custom_event_uint(entity_id: EntityId, event_id: int, value: int) -> None:
         pass
 
     @staticmethod
-    def report_custom_event_bool(user_id: UserId, event_id: int, value: bool) -> None:
+    def report_custom_event_bool(entity_id: EntityId, event_id: int, value: bool) -> None:
         pass
 
     @staticmethod
-    def report_custom_event_float(user_id: UserId, event_id: int, value: float) -> None:
+    def report_custom_event_float(entity_id: EntityId, event_id: int, value: float) -> None:
         pass
 
     @staticmethod
-    def report_custom_event_str(user_id: UserId, event_id: int, value: str) -> None:
+    def report_custom_event_str(entity_id: EntityId, event_id: int, value: str) -> None:
         pass
 
     @staticmethod
-    def report_custom_event_ushort_pair(user_id: UserId, event_id: int, x: int, y: int) -> None:
+    def report_custom_event_ushort_pair(entity_id: EntityId, event_id: int, x: int, y: int) -> None:
         pass

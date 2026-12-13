@@ -37,6 +37,7 @@ public final class KeewanoSDK {
 public enum KeewanoCodegen {
     public static func reportCustomEvent(_ eventId: Int) {}
     public static func reportCustomEvent(_ eventId: Int, _ value: Int32) {}
+    public static func reportCustomEventInt(_ eventId: Int, _ value: Int) {}
     public static func reportCustomEvent(_ eventId: Int, _ value: Int64) {}
     public static func reportCustomEvent(_ eventId: Int, _ value: Bool) {}
     public static func reportCustomEvent(_ eventId: Int, _ value: Float) {}

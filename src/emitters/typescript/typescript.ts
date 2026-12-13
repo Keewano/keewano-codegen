@@ -3,9 +3,9 @@
  * template serves four targets because they differ only in the module
  * the generated file imports and in the wrapper shape: `react-native`,
  * `expo` and `web` forward to the top-level `Keewano.reportCustomEvent`;
- * `node` reports on behalf of many end users, so every event gets a
- * per-call wrapper that takes the user id first, then the payload, and a
- * batch twin that takes the `UserReporter` a `reportUserBatch` callback
+ * `node` reports on behalf of many entities, so every event gets a
+ * per-call wrapper that takes the entity id first, then the payload, and a
+ * batch twin that takes the `EntityReporter` a `reportEntityBatch` callback
  * is handed. The twin is the per-call name with a prefix, so two events
  * collide on one side exactly when they collide on the other.
  *
@@ -29,10 +29,10 @@ import { renderSetExport } from './setExport';
 
 const WRAPPER_STYLE = {
   TOP_LEVEL: 'top-level',
-  PER_USER: 'per-user',
+  PER_ENTITY: 'per-entity',
 } as const satisfies Record<string, WrapperStyle>;
 
-/** What the batch twin of a per-user wrapper is called: this, then the event name. */
+/** What the batch twin of a per-entity wrapper is called: this, then the event name. */
 const BATCH_WRAPPER_PREFIX = 'batchReport';
 
 /**
@@ -42,7 +42,7 @@ const BATCH_WRAPPER_PREFIX = 'batchReport';
 const TARGET_SPEC_BY_TARGET: Readonly<Record<TypeScriptTarget, TargetSpec>> = {
   'react-native': { moduleName: '@keewano/react-native-sdk', style: WRAPPER_STYLE.TOP_LEVEL },
   expo: { moduleName: '@keewano/react-native-expo-sdk', style: WRAPPER_STYLE.TOP_LEVEL },
-  node: { moduleName: '@keewano/node-sdk', style: WRAPPER_STYLE.PER_USER },
+  node: { moduleName: '@keewano/node-sdk', style: WRAPPER_STYLE.PER_ENTITY },
   web: { moduleName: '@keewano/web-sdk', style: WRAPPER_STYLE.TOP_LEVEL },
 };
 
@@ -60,6 +60,8 @@ const WRAPPER_PARAM_BY_TYPE: Readonly<Record<CustomEventTypeValue, string>> = {
   4: 'value: Date',
   5: 'value: { x: number; y: number }',
   6: 'value: number',
+  7: 'value: number',
+  8: 'value: number',
 };
 
 class TypeScriptEmitter implements Emitter {
@@ -97,8 +99,8 @@ class TypeScriptEmitter implements Emitter {
       return `import type { CustomEventSet } from '${this.spec.moduleName}';`;
     }
     const types =
-      this.spec.style === WRAPPER_STYLE.PER_USER
-        ? 'CustomEventSet, UserId, UserReporter'
+      this.spec.style === WRAPPER_STYLE.PER_ENTITY
+        ? 'CustomEventSet, EntityId, EntityReporter'
         : 'CustomEventSet';
     return [
       `import type { ${types} } from '${this.spec.moduleName}';`,
@@ -113,40 +115,42 @@ class TypeScriptEmitter implements Emitter {
       return NO_EVENTS_COMMENT;
     }
     const wrappers = events.map((event) => this.renderWrapper(event));
-    if (this.spec.style === WRAPPER_STYLE.PER_USER) {
+    if (this.spec.style === WRAPPER_STYLE.PER_ENTITY) {
       wrappers.push(...events.map((event) => renderBatchWrapper(event)));
     }
     return wrappers.join('\n\n');
   }
 
   /**
-   * The top-level wrapper takes the payload alone; the per-user one takes
-   * the user id first, then the payload, and forwards the id with the
+   * The top-level wrapper takes the payload alone; the per-entity one takes
+   * the entity id first, then the payload, and forwards the id with the
    * event.
    */
   private renderWrapper(event: ParsedEvent): string {
-    const perUser = this.spec.style === WRAPPER_STYLE.PER_USER;
+    const perEntity = this.spec.style === WRAPPER_STYLE.PER_ENTITY;
     const valueParam = WRAPPER_PARAM_BY_TYPE[event.type];
-    const params = [perUser ? 'userId: UserId' : '', valueParam]
+    const params = [perEntity ? 'entityId: EntityId' : '', valueParam]
       .filter((param) => param !== '')
       .join(', ');
     const value = valueParam === '' ? '' : ', value';
     return [
       `export function ${this.reporterNameFor(event.name)}(${params}): void {`,
-      `  Keewano.reportCustomEvent({ ${perUser ? 'userId, ' : ''}name: '${event.name}'${value} });`,
+      `  Keewano.reportCustomEvent({ ${perEntity ? 'entityId, ' : ''}name: '${event.name}'${value} });`,
       '}',
     ].join('\n');
   }
 }
 
 /**
- * The batch twin: the same payload, reported through the `UserReporter`
- * a `reportUserBatch` callback is handed, so the event lands in that
- * user's batch.
+ * The batch twin: the same payload, reported through the `EntityReporter`
+ * a `reportEntityBatch` callback is handed, so the event lands in that
+ * entity's batch.
  */
 function renderBatchWrapper(event: ParsedEvent): string {
   const valueParam = WRAPPER_PARAM_BY_TYPE[event.type];
-  const params = ['reporter: UserReporter', valueParam].filter((param) => param !== '').join(', ');
+  const params = ['reporter: EntityReporter', valueParam]
+    .filter((param) => param !== '')
+    .join(', ');
   const value = valueParam === '' ? '' : ', value';
   return [
     `export function ${BATCH_WRAPPER_PREFIX}${event.name}(${params}): void {`,

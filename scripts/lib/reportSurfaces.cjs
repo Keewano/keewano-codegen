@@ -55,7 +55,7 @@ const REPORT_SURFACES = [
     pattern: new RegExp(TS_MEMBER, 'gm'),
   },
   {
-    /** The per-user surface and the relay's own call live in different files. */
+    /** The per-entity surface and the relay's own call live in different files. */
     id: 'typescript/node',
     suffixes: ['packages/node-sdk/src/types/relay.ts', 'packages/node-sdk/src/types/keewano.ts'],
     overrideEnv: 'KEEWANO_TS_SDK',

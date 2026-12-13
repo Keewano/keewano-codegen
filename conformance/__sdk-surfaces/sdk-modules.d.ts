@@ -13,10 +13,16 @@
  * Mirrors the TypeScript SDK: packages/core/src/reports/types/customEvents.ts
  * (CustomEventValue), packages/core/src/events/customEventType.ts
  * (CustomEventTypeValue), packages/core/src/network/types/customEventSet.ts,
- * and for the Node bridge packages/node-sdk/src/types/report.ts (UserId,
- * WithUserId). Checked 2026-08-20, the Node bridge 2026-10-08. A rename
- * upstream is caught here only by re-checking: this file cannot see that
- * repository.
+ * and for the Node bridge packages/node-sdk/src/types/report.ts. Checked
+ * 2026-08-20, the Node bridge's shape 2026-10-08, the int and float type ids
+ * 2026-11-09. The Node names (EntityId, EntityReporter, entityId) are the
+ * node-sdk entity names; the user names they replace (UserId/UserReporter/
+ * userId) stay there as deprecated aliases. Checked 2026-11-25
+ * against packages/node-sdk/src/types/report.ts on that rename's branch, which
+ * is not yet on that repository's main, so re-check them once it lands. The
+ * re-check is by hand: `npm run check:surfaces` reads only the set and entry
+ * fields from packages/core and never opens packages/node-sdk, so a Node name
+ * spelled differently upstream still compiles here.
  */
 
 /**
@@ -27,7 +33,7 @@
 type KeewanoCustomEventValue = string | number | boolean | Date | { x: number; y: number };
 
 /** The payload type ids, closed the way the SDK's own union is closed. */
-type KeewanoCustomEventTypeValue = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+type KeewanoCustomEventTypeValue = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 /** The set the generated module exports for the SDK's init call. */
 interface KeewanoCustomEventSet {
@@ -42,13 +48,13 @@ interface KeewanoCustomEventReporter {
   reportCustomEvent(event: { name: string; value?: KeewanoCustomEventValue }): void;
 }
 
-/** What the Node SDK accepts as an end user's id: a UUID string or a numeric id as a bigint. */
-type KeewanoUserId = string | bigint;
+/** What the Node SDK accepts as an entity's id: a UUID string or a numeric id as a bigint. */
+type KeewanoEntityId = string | bigint;
 
-/** The Node SDK's bridge: the same event, named for the end user it belongs to. */
-interface KeewanoPerUserCustomEventReporter {
+/** The Node SDK's bridge: the same event, named for the entity it belongs to. */
+interface KeewanoPerEntityCustomEventReporter {
   reportCustomEvent(event: {
-    userId: KeewanoUserId;
+    entityId: KeewanoEntityId;
     name: string;
     value?: KeewanoCustomEventValue;
   }): void;
@@ -71,7 +77,7 @@ declare module '@keewano/web-sdk' {
 
 declare module '@keewano/node-sdk' {
   export type CustomEventSet = KeewanoCustomEventSet;
-  export type UserId = KeewanoUserId;
-  export type UserReporter = KeewanoCustomEventReporter;
-  export const Keewano: KeewanoPerUserCustomEventReporter;
+  export type EntityId = KeewanoEntityId;
+  export type EntityReporter = KeewanoCustomEventReporter;
+  export const Keewano: KeewanoPerEntityCustomEventReporter;
 }

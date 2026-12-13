@@ -13,14 +13,16 @@
 //   2507  Event07  (None)
 //   2508  Event08  (String)
 //   2509  Event09  (UnsignedInt)
+//   2510  Event10  (Int)
+//   2511  Event11  (Float)
 
 import KeewanoSDK
 
 public enum KeewanoCustomEvents {
     public static let set = KeewanoCustomEventSet(
-        version: 2754016512,
-        eventCount: 10,
-        gzipBase64: "H4sIAAAAAAAA/zXGtxGAMAAEwZNwQzfCCakASiElYqgQb3oi+o12LYthGafZOdj0yrDrteXQm4RTb1Muvcu4dZ/z6D28ejB8erT8dMYjbHgAAAA="
+        version: 3972479129,
+        eventCount: 12,
+        gzipBase64: "H4sIAAAAAAAA/zXGuRVAUABFwWunm//tClCKVOSo0L62JPEmmimJ2rHrB2Ng1q3Doqcuq555bHrus+tFwKGXIadewaXXDrfeuDz/rYl4dRvzATRAiuOQAAAA"
     )
 }
 
@@ -63,5 +65,13 @@ extension KeewanoSDK {
 
     public static func reportEvent09(_ value: Int64) {
         KeewanoCodegen.reportCustomEvent(2509, value)
+    }
+
+    public static func reportEvent10(_ value: Int) {
+        KeewanoCodegen.reportCustomEventInt(2510, value)
+    }
+
+    public static func reportEvent11(_ value: Float) {
+        KeewanoCodegen.reportCustomEvent(2511, value)
     }
 }

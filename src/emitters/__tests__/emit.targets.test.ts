@@ -8,44 +8,44 @@ import type { EmitTarget } from '../types/emit';
 import { makeEvent } from '../../events/__tests__/helpers/definitionsFile';
 import { emitGeneratedSource } from '../emit';
 
-describe('emitGeneratedSource: node target (per-user style)', () => {
+describe('emitGeneratedSource: node target (per-entity style)', () => {
   it('imports the Keewano receiver and the three types the two wrappers name', () => {
     const source = emitGeneratedSource({
       events: [makeEvent({ name: 'Tap', type: 0, indexOffset: 0 })],
       target: 'node',
     });
     expect(source).toMatch(
-      /import type \{ CustomEventSet, UserId, UserReporter \} from '@keewano\/node-sdk'/,
+      /import type \{ CustomEventSet, EntityId, EntityReporter \} from '@keewano\/node-sdk'/,
     );
     expect(source).toMatch(/import \{ Keewano \} from '@keewano\/node-sdk'/);
   });
 
-  it('takes the user id first per call, and the reporter first in the batch twin', () => {
+  it('takes the entity id first per call, and the reporter first in the batch twin', () => {
     const source = emitGeneratedSource({
       events: [makeEvent({ name: 'Score', type: 2, indexOffset: 0 })],
       target: 'node',
     });
     expect(source).toContain(
-      'export function reportScore(userId: UserId, value: number): void {\n' +
-        "  Keewano.reportCustomEvent({ userId, name: 'Score', value });\n}",
+      'export function reportScore(entityId: EntityId, value: number): void {\n' +
+        "  Keewano.reportCustomEvent({ entityId, name: 'Score', value });\n}",
     );
     expect(source).toContain(
-      'export function batchReportScore(reporter: UserReporter, value: number): void {\n' +
+      'export function batchReportScore(reporter: EntityReporter, value: number): void {\n' +
         "  reporter.reportCustomEvent({ name: 'Score', value });\n}",
     );
   });
 
-  it('a None-typed event takes only the user id per call, only the reporter in the twin', () => {
+  it('a None-typed event takes only the entity id per call, only the reporter in the twin', () => {
     const source = emitGeneratedSource({
       events: [makeEvent({ name: 'Tap', type: 0, indexOffset: 0 })],
       target: 'node',
     });
     expect(source).toContain(
-      'export function reportTap(userId: UserId): void {\n' +
-        "  Keewano.reportCustomEvent({ userId, name: 'Tap' });\n}",
+      'export function reportTap(entityId: EntityId): void {\n' +
+        "  Keewano.reportCustomEvent({ entityId, name: 'Tap' });\n}",
     );
     expect(source).toContain(
-      'export function batchReportTap(reporter: UserReporter): void {\n' +
+      'export function batchReportTap(reporter: EntityReporter): void {\n' +
         "  reporter.reportCustomEvent({ name: 'Tap' });\n}",
     );
   });
@@ -88,7 +88,7 @@ describe('emitGeneratedSource: web target', () => {
     expect(source).toMatch(/import \{ Keewano \} from '@keewano\/web-sdk'/);
     expect(source).toMatch(/export function reportScore\(value: number\): void \{/);
     expect(source).toMatch(/Keewano\.reportCustomEvent\(\{ name: 'Score', value \}\)/);
-    expect(source).not.toMatch(/UserReporter/);
+    expect(source).not.toMatch(/EntityReporter/);
   });
 });
 
@@ -111,7 +111,7 @@ describe('emitGeneratedSource: an empty set still has to compile in the host', (
   it('names no reporter type for the node target', () => {
     const source = emitGeneratedSource({ events: [], target: 'node' });
     expect(source).toMatch(/import type \{ CustomEventSet \} from '@keewano\/node-sdk'/);
-    expect(source).not.toMatch(/UserReporter/);
+    expect(source).not.toMatch(/EntityReporter/);
   });
 });
 

@@ -58,6 +58,8 @@ describe('emitGeneratedSource: per-type signature table', () => {
         makeEvent({ name: 'PointVec', type: 5, indexOffset: 4 }),
         makeEvent({ name: 'Score', type: 2, indexOffset: 5 }),
         makeEvent({ name: 'When', type: 4, indexOffset: 6 }),
+        makeEvent({ name: 'Xp', type: 7, indexOffset: 7 }),
+        makeEvent({ name: 'Zoom', type: 8, indexOffset: 8 }),
       ],
     });
     expect(source).toMatch(/reportBell\(value: boolean\): void/);
@@ -67,6 +69,8 @@ describe('emitGeneratedSource: per-type signature table', () => {
     expect(source).toMatch(/reportPointVec\(value: \{ x: number; y: number \}\): void/);
     expect(source).toMatch(/reportScore\(value: number\): void/);
     expect(source).toMatch(/reportWhen\(value: Date\): void/);
+    expect(source).toMatch(/reportXp\(value: number\): void/);
+    expect(source).toMatch(/reportZoom\(value: number\): void/);
   });
 
   it('preserves the PascalCase first letter when composing the method id', () => {

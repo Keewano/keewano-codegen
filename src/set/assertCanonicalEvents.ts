@@ -7,7 +7,7 @@
  * arrives in that order, and the version is a hash of the bytes written
  * in that order, so a caller who shuffles, renumbers or filters a parsed
  * list gets a confident-looking uint32 the backend reads as a different
- * schema. A tag outside the seven
+ * schema. A tag outside the nine
  * payload types is the same failure by another route: it fits the bytes
  * and describes a payload no decoder has.
  *

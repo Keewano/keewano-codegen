@@ -34,7 +34,7 @@ const REJECTED_BY_BOTH: readonly [string, unknown][] = [
   ['not a list at all', 'Alpha'],
   ['an entry that is not an object', [null]],
   ['a name the schema pattern refuses', [{ ...event('Alpha', 0), name: 'lowercase' }]],
-  ['a payload type outside the seven', [{ ...event('Alpha', 0), type: 99 }]],
+  ['a payload type outside the nine', [{ ...event('Alpha', 0), type: 99 }]],
   ['an id below the range the wire reserves', [{ ...event('Alpha', 0), id: 7 }]],
   ['two entries on one id', [event('Alpha', 0), event('Beta', 0)]],
   ['a list out of wire-id order', [event('Alpha', 1), event('Beta', 0)]],

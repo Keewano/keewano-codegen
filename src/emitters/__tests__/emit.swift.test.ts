@@ -20,6 +20,8 @@ const PAYLOADS: readonly [CustomEventTypeValue, string, string][] = [
   [4, 'reportTap(_ value: Int64)', 'reportCustomEvent(2500, value)'],
   [5, 'reportTap(x: Int, y: Int)', 'reportCustomEventUShortPair(2500, x, y)'],
   [6, 'reportTap(_ value: Int64)', 'reportCustomEvent(2500, value)'],
+  [7, 'reportTap(_ value: Int)', 'reportCustomEventInt(2500, value)'],
+  [8, 'reportTap(_ value: Float)', 'reportCustomEvent(2500, value)'],
 ];
 
 const emitSwift = (type: CustomEventTypeValue): string =>

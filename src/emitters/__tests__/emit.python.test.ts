@@ -22,6 +22,8 @@ const PAYLOADS: readonly [CustomEventTypeValue, string, string][] = [
   [4, 'report_tap(value: int)', 'report_custom_event_uint(2500, value)'],
   [5, 'report_tap(x: int, y: int)', 'report_custom_event_ushort_pair(2500, x, y)'],
   [6, 'report_tap(value: int)', 'report_custom_event_uint(2500, value)'],
+  [7, 'report_tap(value: int)', 'report_custom_event_int(2500, value)'],
+  [8, 'report_tap(value: float)', 'report_custom_event_float(2500, value)'],
 ];
 
 const emitPython = (type: CustomEventTypeValue): string =>
@@ -67,36 +69,46 @@ describe('the Python target: wrappers', () => {
 
 /** [payload type, the server wrapper's signature, what reaches the server bridge]. */
 const SERVER_PAYLOADS: readonly [CustomEventTypeValue, string, string][] = [
-  [0, 'server_report_tap(user_id: UserId)', 'report_custom_event(user_id, 2500)'],
+  [0, 'server_report_tap(entity_id: EntityId)', 'report_custom_event(entity_id, 2500)'],
   [
     1,
-    'server_report_tap(user_id: UserId, value: str)',
-    'report_custom_event_str(user_id, 2500, value)',
+    'server_report_tap(entity_id: EntityId, value: str)',
+    'report_custom_event_str(entity_id, 2500, value)',
   ],
   [
     2,
-    'server_report_tap(user_id: UserId, value: int)',
-    'report_custom_event_uint(user_id, 2500, value)',
+    'server_report_tap(entity_id: EntityId, value: int)',
+    'report_custom_event_uint(entity_id, 2500, value)',
   ],
   [
     3,
-    'server_report_tap(user_id: UserId, value: bool)',
-    'report_custom_event_bool(user_id, 2500, value)',
+    'server_report_tap(entity_id: EntityId, value: bool)',
+    'report_custom_event_bool(entity_id, 2500, value)',
   ],
   [
     4,
-    'server_report_tap(user_id: UserId, value: int)',
-    'report_custom_event_uint(user_id, 2500, value)',
+    'server_report_tap(entity_id: EntityId, value: int)',
+    'report_custom_event_uint(entity_id, 2500, value)',
   ],
   [
     5,
-    'server_report_tap(user_id: UserId, x: int, y: int)',
-    'report_custom_event_ushort_pair(user_id, 2500, x, y)',
+    'server_report_tap(entity_id: EntityId, x: int, y: int)',
+    'report_custom_event_ushort_pair(entity_id, 2500, x, y)',
   ],
   [
     6,
-    'server_report_tap(user_id: UserId, value: int)',
-    'report_custom_event_uint(user_id, 2500, value)',
+    'server_report_tap(entity_id: EntityId, value: int)',
+    'report_custom_event_uint(entity_id, 2500, value)',
+  ],
+  [
+    7,
+    'server_report_tap(entity_id: EntityId, value: int)',
+    'report_custom_event_int(entity_id, 2500, value)',
+  ],
+  [
+    8,
+    'server_report_tap(entity_id: EntityId, value: float)',
+    'report_custom_event_float(entity_id, 2500, value)',
   ],
 ];
 
@@ -114,13 +126,13 @@ describe('the Python target: server wrappers', () => {
     });
     expect(source).toContain('def report_enemy_killed(value: str) -> None:');
     expect(source).toContain(
-      'def server_report_enemy_killed(user_id: UserId, value: str) -> None:',
+      'def server_report_enemy_killed(entity_id: EntityId, value: str) -> None:',
     );
   });
 
-  it('imports both bridges and the UserId alias the server wrappers annotate with', () => {
+  it('imports both bridges and the EntityId alias the server wrappers annotate with', () => {
     expect(emitPython(1)).toContain(
-      'from keewano_sdk import CustomEventSet, KeewanoCodegen, KeewanoServerCodegen, UserId\n',
+      'from keewano_sdk import CustomEventSet, KeewanoCodegen, KeewanoServerCodegen, EntityId\n',
     );
   });
 

@@ -13,13 +13,15 @@
 #   2507  Event07  (None)
 #   2508  Event08  (String)
 #   2509  Event09  (UnsignedInt)
+#   2510  Event10  (Int)
+#   2511  Event11  (Float)
 
-from keewano_sdk import CustomEventSet, KeewanoCodegen, KeewanoServerCodegen, UserId
+from keewano_sdk import CustomEventSet, KeewanoCodegen, KeewanoServerCodegen, EntityId
 
 CUSTOM_EVENT_SET = CustomEventSet.from_gzip_base64(
-    version=2754016512,
-    event_count=10,
-    gzip_base64="H4sIAAAAAAAA/zXGtxGAMAAEwZNwQzfCCakASiElYqgQb3oi+o12LYthGafZOdj0yrDrteXQm4RTb1Muvcu4dZ/z6D28ejB8erT8dMYjbHgAAAA=",
+    version=3972479129,
+    event_count=12,
+    gzip_base64="H4sIAAAAAAAA/zXGuRVAUABFwWunm//tClCKVOSo0L62JPEmmimJ2rHrB2Ng1q3Doqcuq555bHrus+tFwKGXIadewaXXDrfeuDz/rYl4dRvzATRAiuOQAAAA",
 )
 
 
@@ -63,41 +65,57 @@ def report_event09(value: int) -> None:
     KeewanoCodegen.report_custom_event_uint(2509, value)
 
 
-def server_report_event00(user_id: UserId) -> None:
-    KeewanoServerCodegen.report_custom_event(user_id, 2500)
+def report_event10(value: int) -> None:
+    KeewanoCodegen.report_custom_event_int(2510, value)
 
 
-def server_report_event01(user_id: UserId, value: str) -> None:
-    KeewanoServerCodegen.report_custom_event_str(user_id, 2501, value)
+def report_event11(value: float) -> None:
+    KeewanoCodegen.report_custom_event_float(2511, value)
 
 
-def server_report_event02(user_id: UserId, value: int) -> None:
-    KeewanoServerCodegen.report_custom_event_uint(user_id, 2502, value)
+def server_report_event00(entity_id: EntityId) -> None:
+    KeewanoServerCodegen.report_custom_event(entity_id, 2500)
 
 
-def server_report_event03(user_id: UserId, value: bool) -> None:
-    KeewanoServerCodegen.report_custom_event_bool(user_id, 2503, value)
+def server_report_event01(entity_id: EntityId, value: str) -> None:
+    KeewanoServerCodegen.report_custom_event_str(entity_id, 2501, value)
 
 
-def server_report_event04(user_id: UserId, value: int) -> None:
-    KeewanoServerCodegen.report_custom_event_uint(user_id, 2504, value)
+def server_report_event02(entity_id: EntityId, value: int) -> None:
+    KeewanoServerCodegen.report_custom_event_uint(entity_id, 2502, value)
 
 
-def server_report_event05(user_id: UserId, x: int, y: int) -> None:
-    KeewanoServerCodegen.report_custom_event_ushort_pair(user_id, 2505, x, y)
+def server_report_event03(entity_id: EntityId, value: bool) -> None:
+    KeewanoServerCodegen.report_custom_event_bool(entity_id, 2503, value)
 
 
-def server_report_event06(user_id: UserId, value: int) -> None:
-    KeewanoServerCodegen.report_custom_event_uint(user_id, 2506, value)
+def server_report_event04(entity_id: EntityId, value: int) -> None:
+    KeewanoServerCodegen.report_custom_event_uint(entity_id, 2504, value)
 
 
-def server_report_event07(user_id: UserId) -> None:
-    KeewanoServerCodegen.report_custom_event(user_id, 2507)
+def server_report_event05(entity_id: EntityId, x: int, y: int) -> None:
+    KeewanoServerCodegen.report_custom_event_ushort_pair(entity_id, 2505, x, y)
 
 
-def server_report_event08(user_id: UserId, value: str) -> None:
-    KeewanoServerCodegen.report_custom_event_str(user_id, 2508, value)
+def server_report_event06(entity_id: EntityId, value: int) -> None:
+    KeewanoServerCodegen.report_custom_event_uint(entity_id, 2506, value)
 
 
-def server_report_event09(user_id: UserId, value: int) -> None:
-    KeewanoServerCodegen.report_custom_event_uint(user_id, 2509, value)
+def server_report_event07(entity_id: EntityId) -> None:
+    KeewanoServerCodegen.report_custom_event(entity_id, 2507)
+
+
+def server_report_event08(entity_id: EntityId, value: str) -> None:
+    KeewanoServerCodegen.report_custom_event_str(entity_id, 2508, value)
+
+
+def server_report_event09(entity_id: EntityId, value: int) -> None:
+    KeewanoServerCodegen.report_custom_event_uint(entity_id, 2509, value)
+
+
+def server_report_event10(entity_id: EntityId, value: int) -> None:
+    KeewanoServerCodegen.report_custom_event_int(entity_id, 2510, value)
+
+
+def server_report_event11(entity_id: EntityId, value: float) -> None:
+    KeewanoServerCodegen.report_custom_event_float(entity_id, 2511, value)

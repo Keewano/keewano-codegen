@@ -39,6 +39,14 @@
     {
       "eventName": "Event09",
       "eventValueType": "uint"
+    },
+    {
+      "eventName": "Event10",
+      "eventValueType": "int"
+    },
+    {
+      "eventName": "Event11",
+      "eventValueType": "float"
     }
   ]
 }

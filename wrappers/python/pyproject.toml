@@ -48,7 +48,7 @@ classifiers = [
 # a reader can see what they installed.
 [project.urls]
 Homepage = "https://github.com/Keewano/keewano-codegen"
-Documentation = "https://github.com/Keewano/keewano-codegen#readme"
+Documentation = "https://docs.keewano.com/sdks/keewano-codegen"
 Source = "https://github.com/Keewano/keewano-codegen"
 Issues = "https://github.com/Keewano/keewano-codegen/issues"
 

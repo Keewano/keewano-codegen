@@ -2,7 +2,7 @@
  * Compare the Python surface in `conformance/__sdk-surfaces/keewano_sdk.py`
  * against what the Python SDK publishes: the bridge entry points the
  * generated wrappers call - seven on the client bridge and their seven
- * server twins, told apart by the leading `user_id: UserId` - the
+ * server twins, told apart by the leading `entity_id: EntityId` - the
  * `from_gzip_base64` constructor the generated set is built with, and the
  * names the generated import line takes from the package's `__init__.py`.
  *
@@ -38,7 +38,7 @@ const PYTHON_VECTOR = 'conformance/single-event/expected/python.generated.py';
 /** What every generated file writes down literally; a rename upstream is a broken run. */
 const SET_CONSTRUCTOR = 'from_gzip_base64';
 const GENERATED_IMPORT =
-  'from keewano_sdk import CustomEventSet, KeewanoCodegen, KeewanoServerCodegen, UserId';
+  'from keewano_sdk import CustomEventSet, KeewanoCodegen, KeewanoServerCodegen, EntityId';
 
 /**
  * A surface that reads as empty is never a pass. Upstream it means the file

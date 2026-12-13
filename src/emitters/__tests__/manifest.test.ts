@@ -17,6 +17,8 @@ const events = [
   makeEvent({ name: 'LevelName', type: CustomEventType.String, indexOffset: 4 }),
   makeEvent({ name: 'MapPos', type: CustomEventType.UnsignedShortVec2, indexOffset: 5 }),
   makeEvent({ name: 'PlayerRank', type: CustomEventType.UnsignedInt, indexOffset: 6 }),
+  makeEvent({ name: 'ScoreDelta', type: CustomEventType.Int, indexOffset: 7 }),
+  makeEvent({ name: 'SpeedFactor', type: CustomEventType.Float, indexOffset: 8 }),
 ];
 
 describe('buildManifest', () => {
@@ -27,7 +29,7 @@ describe('buildManifest', () => {
   it('carries the set version, count and the base64 of the exact registration bytes', () => {
     expect(manifest.schemaVersion).toBe(MANIFEST_SCHEMA_VERSION);
     expect(manifest.version).toBe(built.version);
-    expect(manifest.eventCount).toBe(7);
+    expect(manifest.eventCount).toBe(9);
     expect(Buffer.from(manifest.gzipDataBase64, 'base64')).toEqual(Buffer.from(built.gzipData));
   });
 
@@ -41,6 +43,8 @@ describe('buildManifest', () => {
       'string',
       'ushortvec2',
       'uint',
+      'int',
+      'float',
     ]);
   });
 
@@ -51,7 +55,9 @@ describe('buildManifest', () => {
       type: 0,
       dataType: 'none',
     });
-    expect(manifest.events.map((e) => e.id)).toEqual([2500, 2501, 2502, 2503, 2504, 2505, 2506]);
+    expect(manifest.events.map((e) => e.id)).toEqual([
+      2500, 2501, 2502, 2503, 2504, 2505, 2506, 2507, 2508,
+    ]);
   });
 });
 
@@ -66,6 +72,6 @@ describe('renderManifest', () => {
 
   it('round-trips through JSON.parse', () => {
     const parsed = JSON.parse(renderManifest({ events })) as { events: unknown[] };
-    expect(parsed.events).toHaveLength(7);
+    expect(parsed.events).toHaveLength(9);
   });
 });

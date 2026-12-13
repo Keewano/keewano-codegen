@@ -75,11 +75,11 @@ describe('buildCustomEventSet: the canonical-order guard', () => {
     expect(() => buildCustomEventSet(doubled)).toThrow(/duplicate event name/);
   });
 
-  it.each([7, 42, 65535])('rejects payload type %i, which no decoder has', (type) => {
+  it.each([9, 42, 65535])('rejects payload type %i, which no decoder has', (type) => {
     /**
      * The tag is written as a uint16, so a wrong one fits the bytes and
      * the map still hashes - into a schema that claims a payload nothing
-     * can read. The parser keeps the CLI path to the seven tags; this is
+     * can read. The parser keeps the CLI path to the nine tags; this is
      * the entry point a build script reaches without it.
      */
     const events = [{ ...makeEvent({ name: 'Tap', type: 0, indexOffset: 0 }), type }];

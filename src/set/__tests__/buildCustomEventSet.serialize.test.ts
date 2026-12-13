@@ -59,7 +59,7 @@ describe('serializeEvents: byte-exact per-event encoding', () => {
 describe('serializeEvents: uint16 range guard at the public-API boundary', () => {
   it('accepts both ends of the uint16 range', () => {
     /**
-     * `type` is typed to the 0..6 union, but `serializeEvents` is a
+     * `type` is typed to the 0..8 union, but `serializeEvents` is a
      * public-API boundary that validates the full uint16 range at
      * runtime; cast past the compile-time narrowing to exercise the
      * upper bound an untyped JS caller could hit.

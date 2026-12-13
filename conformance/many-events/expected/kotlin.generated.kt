@@ -13,6 +13,8 @@
 //   2507  Event07  (None)
 //   2508  Event08  (String)
 //   2509  Event09  (UnsignedInt)
+//   2510  Event10  (Int)
+//   2511  Event11  (Float)
 
 package com.keewano.sdk.generated
 
@@ -38,3 +40,7 @@ fun KeewanoSDK.reportEvent07() = KeewanoCodegen.reportCustomEvent(2507)
 fun KeewanoSDK.reportEvent08(value: String) = KeewanoCodegen.reportCustomEvent(2508, value)
 
 fun KeewanoSDK.reportEvent09(value: Long) = KeewanoCodegen.reportCustomEvent(2509, value)
+
+fun KeewanoSDK.reportEvent10(value: Int) = KeewanoCodegen.reportCustomEvent(2510, value)
+
+fun KeewanoSDK.reportEvent11(value: Float) = KeewanoCodegen.reportCustomEvent(2511, value)

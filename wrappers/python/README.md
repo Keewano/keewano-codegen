@@ -21,8 +21,8 @@ generate run writes `myapp/keewano_custom_events.py`. An event's id is its
 position in the file, so add at the end and never reorder.
 
 The module has a helper for each half of the SDK: `report_enemy_killed("orc")`
-for the client SDK, and `server_report_enemy_killed(user_id, "orc")` for the
-server SDK (`keewano_sdk.server_sdk`), which reports on behalf of many users.
+for the client SDK, and `server_report_enemy_killed(entity_id, "orc")` for the
+server SDK (`keewano_sdk.server_sdk`), which reports on behalf of many entities.
 
 `keewano-codegen --help` prints every command and flag. The commands, the flags
 and the definitions file are identical to the npm CLI, because both run the same
